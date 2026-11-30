@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undangan Pengukuhan Guru Besar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="bar"></div>
+<nav id="nav" aria-label="Navigasi halaman">
+  <a href="#orasi">Orasi</a>
+  <a href="#acara">Acara</a>
+  <a href="#info">Info</a>
+  <a class="cta" href="#rsvp">Konfirmasi</a>
+</nav>
+
+<header class="cover" id="top">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow up" style="animation-delay:.1s">Rapat Senat Terbuka</p>
+    <svg class="ring up" style="animation-delay:.25s" viewBox="0 0 132 132" role="img" aria-label="Cincin delapan simpul kolaborasi">
+      <g class="spin">
+        <polygon points="66,12 104,28 120,66 104,104 66,120 28,104 12,66 28,28" fill="none" stroke="#b38a3c" stroke-width="1.5"/>
+        <g fill="#ead9ae">
+          <circle class="node" style="animation-delay:0s" cx="66" cy="12" r="4"/>
+          <circle class="node" style="animation-delay:.4s" cx="104" cy="28" r="4"/>
+          <circle class="node" style="animation-delay:.8s" cx="120" cy="66" r="4"/>
+          <circle class="node" style="animation-delay:1.2s" cx="104" cy="104" r="4"/>
+          <circle class="node" style="animation-delay:1.6s" cx="66" cy="120" r="4"/>
+          <circle class="node" style="animation-delay:2s" cx="28" cy="104" r="4"/>
+          <circle class="node" style="animation-delay:2.4s" cx="12" cy="66" r="4"/>
+          <circle class="node" style="animation-delay:2.8s" cx="28" cy="28" r="4"/>
+        </g>
+      </g>
+      <g class="spin-r">
+        <polygon class="link" points="66,34 89,43 98,66 89,89 66,98 43,89 34,66 43,43" fill="none" stroke="#ead9ae" stroke-opacity=".6" stroke-width="1"/>
+      </g>
+      <circle class="core" cx="66" cy="66" r="8" fill="#e9c46a"/>
+    </svg>
+    <h1 class="up" style="animation-delay:.4s">Pengukuhan <span class="gold">Guru Besar</span></h1>
+    <p class="tagline up" style="animation-delay:.55s">Innovate. Impact. Integrity.</p>
+    <p class="theme up" style="animation-delay:.65s">Dari Inovasi ke Dampak: Merajut Kolaborasi, Keberlanjutan, dan Keadilan untuk Peradaban Global</p>
+
+    <div class="honorees up" style="animation-delay:.8s">
+      <div class="honoree">
+        <small>Guru Besar I</small>
+        <strong>Prof. [Nama Lengkap &amp; Gelar]</strong>
+        <span>Bidang: [Bidang Ilmu]</span>
+      </div>
+      <div class="honoree">
+        <small>Guru Besar II</small>
+        <strong>Prof. [Nama Lengkap &amp; Gelar]</strong>
+        <span>Bidang: [Bidang Ilmu]</span>
+      </div>
+    </div>
+
+    <div class="when up" style="animation-delay:.95s">
+      <span><b>Hari/Tanggal</b> &nbsp;[Hari, DD Bulan 2026]</span>
+      <span><b>Pukul</b> &nbsp;[08.00 WIB]</span>
+      <span><b>Tempat</b> &nbsp;[Nama Gedung / Aula, Kota]</span>
+    </div>
+    <div class="count" id="count" aria-label="Hitung mundur acara">
+      <div><strong id="cd">0</strong><span>Hari</span></div>
+      <div><strong id="ch">0</strong><span>Jam</span></div>
+      <div><strong id="cm">0</strong><span>Menit</span></div>
+      <div><strong id="cs">0</strong><span>Detik</span></div>
+    </div>
+    <div class="guest-banner up" id="guestBanner" style="animation-delay:1s" hidden>
+      <small>Kepada Yth.</small>
+      <strong id="guestBannerName"></strong>
+      <span id="guestBannerOrg"></span>
+    </div>
+    <a class="btn up" style="animation-delay:1.1s,0s" href="#rsvp">Konfirmasi Kehadiran</a>
+  </div>
+  <span class="scroll" aria-hidden="true"></span>
+</header>
+
+<main>
+  <section id="salam">
+    <div class="wrap rv">
+      <p class="kicker">Undangan</p>
+      <h2>Dengan hormat,</h2>
+      <div class="greet">
+        <p id="greetTo">Kepada Yth. Bapak/Ibu/Saudara/i,</p>
+        <p>Dengan memanjatkan puji syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam Rapat Senat Terbuka Pengukuhan dua Guru Besar [Nama Universitas]. Kehadiran dan doa restu Anda akan menjadi kehormatan bagi kami.</p>
+        <p>Pada acara ini, kedua Guru Besar akan menyampaikan orasi ilmiah.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="orasi" style="background:var(--card)">
+    <div class="wrap">
+      <div class="rv">
+        <p class="kicker">Orasi Ilmiah</p>
+        <h2>Dua orasi, satu arah: riset yang berdampak</h2>
+      </div>
+      <div class="orations">
+        <article class="oration rv" data-n="1">
+          <span class="no">Orasi 1</span>
+          <h3>Pengembangan Inovasi Bisnis Modern Berkelanjutan di Era Smart Region Melalui Pendekatan Octahelix dalam Ekosistem Inovasi Global</h3>
+          <p class="who">Prof. [Nama Lengkap &amp; Gelar]</p>
+        </article>
+        <article class="oration rv" data-n="2">
+          <span class="no">Orasi 2</span>
+          <h3>Konkritisasi Penelitian Bermakna &amp; Berdampak Melalui Pendekatan Hukum Bisnis Internasional dan Hak Asasi Manusia</h3>
+          <p class="who">Prof. [Nama Lengkap &amp; Gelar]</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="acara">
+    <div class="wrap">
+      <div class="rv">
+        <p class="kicker">Rundown</p>
+        <h2>Susunan acara</h2>
+        <span class="note">Perkiraan, dapat berubah sesuai keputusan panitia</span>
+      </div>
+      <ol class="rundown" id="rundown">
+        <span class="fill" id="fill"></span>
+        <li class="dot"><time>07.30</time><div class="t">Registrasi tamu undangan<span class="d">Pendaftaran ulang dan penyerahan buku acara</span></div></li>
+        <li class="dot"><time>08.30</time><div class="t">Tamu undangan menempati tempat duduk</div></li>
+        <li class="dot"><time>08.45</time><div class="t">Prosesi masuk Senat Akademik dan Guru Besar<span class="d">Diiringi musik prosesi</span></div></li>
+        <li class="dot key"><time>09.00</time><div class="t">Pembukaan Rapat Senat Terbuka<span class="d">Menyanyikan lagu Indonesia Raya dan Hymne universitas</span></div></li>
+        <li class="dot"><time>09.10</time><div class="t">Laporan Ketua Senat Akademik</div></li>
+        <li class="dot key"><time>09.20</time><div class="t">Pengukuhan Guru Besar<span class="d">Pembacaan Surat Keputusan, pengambilan sumpah/janji, dan penandatanganan berita acara</span></div></li>
+        <li class="dot"><time>09.45</time><div class="t">Orasi ilmiah Guru Besar I<span class="d">±30 menit</span></div></li>
+        <li class="dot"><time>10.20</time><div class="t">Orasi ilmiah Guru Besar II<span class="d">±30 menit</span></div></li>
+        <li class="dot"><time>10.55</time><div class="t">Sambutan Rektor</div></li>
+        <li class="dot"><time>11.10</time><div class="t">Doa dan penutupan</div></li>
+        <li class="dot"><time>11.20</time><div class="t">Foto bersama dan ramah tamah</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="info" style="background:var(--card)">
+    <div class="wrap">
+      <div class="rv">
+        <p class="kicker">Informasi</p>
+        <h2>Yang perlu Anda ketahui</h2>
+      </div>
+      <div class="facts">
+        <div class="fact rv"><small>Busana</small><strong>Batik formal / jas dan toga bagi civitas akademika</strong></div>
+        <div class="fact rv"><small>Lokasi</small><strong>[Alamat lengkap dan petunjuk parkir]</strong></div>
+        <div class="fact rv"><small>Kontak panitia</small><strong>[Nama] · [08xx-xxxx-xxxx]</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rsvp" class="rsvp">
+    <div class="wrap">
+      <div class="rv">
+        <p class="kicker">Konfirmasi kehadiran</p>
+        <h2>Kami menanti kehadiran Anda</h2>
+        <p class="lead">Mohon konfirmasi paling lambat [DD Bulan 2026] agar panitia dapat menyiapkan tempat duduk dan konsumsi.</p>
+      </div>
+
+      <div class="strict-notice" id="strictNotice" hidden>
+        <h3 id="strictTitle">Tautan Undangan Khusus Diperlukan</h3>
+        <p id="strictText">Untuk validasi kehadiran, konfirmasi RSVP hanya dapat dilakukan melalui tautan undangan khusus (<code>?to=...</code>) yang dibagikan oleh panitia.</p>
+        <p class="alt" style="margin-top:12px">Belum menerima tautan? <a href="https://wa.me/6281200000000" rel="noopener">Hubungi panitia via WhatsApp</a>.</p>
+      </div>
+
+      <form id="rsvpForm" novalidate>
+        <div>
+          <label for="nama">Nama lengkap dan gelar</label>
+          <input type="text" id="nama" autocomplete="name" placeholder="Contoh: Dr. Budi Santoso, S.H., M.H.">
+        </div>
+        <div>
+          <label for="instansi">Instansi / jabatan</label>
+          <input type="text" id="instansi" autocomplete="organization" placeholder="Contoh: Dekan Fakultas Hukum, Universitas ...">
+        </div>
+        <div>
+          <span class="legend" id="lgStatus">Apakah Anda dapat hadir?</span>
+          <div class="choices" role="radiogroup" aria-labelledby="lgStatus">
+            <label class="choice"><input type="radio" name="status" id="stHadir" value="hadir" checked><span>Hadir</span></label>
+            <label class="choice"><input type="radio" name="status" id="stTidak" value="tidak"><span>Berhalangan</span></label>
+          </div>
+        </div>
+        <div id="jumlahWrap">
+          <label for="jumlah">Jumlah yang hadir (termasuk Anda)</label>
+          <select id="jumlah">
+            <option value="1">1 orang</option>
+            <option value="2">2 orang</option>
+            <option value="3">3 orang</option>
+            <option value="4">4 orang</option>
+            <option value="5">5 orang</option>
+          </select>
+        </div>
+        <div>
+          <label for="ucapan">Ucapan dan doa untuk para Guru Besar (opsional)</label>
+          <textarea id="ucapan" placeholder="Tulis ucapan Anda"></textarea>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div>
+          <button class="btn" type="submit" id="kirim" style="margin-top:0">Kirim konfirmasi</button>
+        </div>
+        <p class="alt" id="alt">Tidak bisa mengirim di sini? <a id="waLink" href="https://wa.me/6281200000000" rel="noopener">Kirim lewat WhatsApp panitia</a>.</p>
+      </form>
+
+      <div class="done" id="done" tabindex="-1">
+        <svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M19 33l9 9 17-19"/></svg>
+        <h3 id="doneTitle">Terima kasih</h3>
+        <p id="doneText"></p>
+        <button class="linkbtn" type="button" id="ubah">Ubah konfirmasi</button>
+      </div>
+
+      <div class="org" id="org">
+        <h3>Rekap kehadiran (hanya panitia)</h3>
+        <div class="counts" id="counts"></div>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Nama</th><th>Instansi</th><th>Status</th><th>Jumlah</th><th>Ucapan</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="thanks">
+        <span class="tagline gold">Innovate. Impact. Integrity.</span>
+        <p>Atas kehadiran dan doa restu Anda, kami ucapkan terima kasih.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>[Nama Universitas]</b>
+  Senat Akademik · Panitia Pengukuhan Guru Besar 2026
+</footer>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="js/script.js"></script>
+</body>
+</html>

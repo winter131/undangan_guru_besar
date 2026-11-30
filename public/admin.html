@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Panitia · Undangan Pengukuhan Guru Besar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <p class="eyebrow">Dashboard Panitia</p>
+        <h1>Pengukuhan <span class="gold">Guru Besar</span></h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="db-pill" id="dbStatus">Memeriksa DB...</span>
+        <a class="btn-outline" href="/" target="_blank" rel="noopener">Lihat Undangan</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Summary Cards -->
+    <section class="stats" aria-label="Ringkasan tamu">
+      <div class="stat-card">
+        <small>Total Diundang</small>
+        <strong id="stTotal">0</strong>
+      </div>
+      <div class="stat-card stat-ok">
+        <small>Konfirmasi Hadir</small>
+        <strong id="stHadir">0</strong>
+      </div>
+      <div class="stat-card stat-gold">
+        <small>Total Kursi</small>
+        <strong id="stKursi">0</strong>
+      </div>
+      <div class="stat-card stat-warn">
+        <small>Berhalangan</small>
+        <strong id="stTidak">0</strong>
+      </div>
+      <div class="stat-card stat-muted">
+        <small>Belum Konfirmasi</small>
+        <strong id="stBelum">0</strong>
+      </div>
+    </section>
+
+    <!-- Add Guests -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Tambah Nama Undangan</h2>
+          <p class="sub">Setiap tamu otomatis mendapat link unik untuk validasi kehadiran.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="bulk" role="tab" aria-selected="true">Tambah
+            Massal</button>
+          <button type="button" class="tab" data-tab="single" role="tab" aria-selected="false">Tambah Satuan</button>
+        </div>
+      </div>
+
+      <!-- Bulk Form -->
+      <form id="bulkForm" class="tab-panel active">
+        <label for="bulkInput">Masukkan daftar nama (1 baris = 1 undangan)</label>
+        <textarea id="bulkInput" rows="5"
+          placeholder="Contoh:&#10;Prof. Dr. Ahmad Fauzi, M.Si. | Universitas Indonesia | 081234567890&#10;Dr. Siti Rahmawati, S.H., M.H. | Dekan Fakultas Hukum&#10;Bpk. Hendra Wijaya"></textarea>
+        <div class="form-foot">
+          <span class="hint">Format opsional pakai pemisah <code>|</code> → <code>Nama | Instansi | No WA</code>.
+            <strong id="bulkCount">0 nama</strong> terdeteksi.</span>
+          <button type="submit" class="btn-primary" id="bulkBtn">Tambah Semua Undangan</button>
+        </div>
+      </form>
+
+      <!-- Single Form -->
+      <form id="singleForm" class="tab-panel">
+        <div class="grid-3">
+          <div>
+            <label for="inNama">Nama Lengkap &amp; Gelar *</label>
+            <input type="text" id="inNama" placeholder="Contoh: Dr. Budi Santoso, S.H., M.H." required>
+          </div>
+          <div>
+            <label for="inInstansi">Instansi / Jabatan (opsional)</label>
+            <input type="text" id="inInstansi" placeholder="Contoh: Dekan Fakultas Hukum">
+          </div>
+          <div>
+            <label for="inWa">No. WhatsApp (opsional)</label>
+            <input type="text" id="inWa" placeholder="Contoh: 081234567890">
+          </div>
+        </div>
+        <div class="form-foot">
+          <span class="hint">Nomor WA dipakai agar tombol Share WhatsApp langsung menuju kontak tamu.</span>
+          <button type="submit" class="btn-primary" id="singleBtn">Tambah Undangan</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Guest Table -->
+    <section class="panel">
+      <div class="panel-head table-controls">
+        <div>
+          <h2>Daftar Tamu &amp; Status Konfirmasi</h2>
+          <p class="sub">Klik icon link untuk salin tautan khusus, atau icon WA untuk langsung kirim undangan.</p>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="searchInput" class="search" placeholder="Cari nama, instansi, token...">
+          <div class="filters" role="group" aria-label="Filter status">
+            <button type="button" class="chip active" data-filter="all">Semua</button>
+            <button type="button" class="chip" data-filter="belum">Belum</button>
+            <button type="button" class="chip" data-filter="hadir">Hadir</button>
+            <button type="button" class="chip" data-filter="tidak">Berhalangan</button>
+          </div>
+          <button type="button" class="btn-secondary" id="exportCsv">Export CSV</button>
+          <button type="button" class="btn-secondary" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th>Nama Tamu &amp; Instansi</th>
+              <th style="width:170px">Status Konfirmasi</th>
+              <th>Ucapan &amp; Doa</th>
+              <th style="width:190px;text-align:right">Share &amp; Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="guestRows">
+            <tr>
+              <td colspan="5" class="empty">Memuat data tamu...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-head">
+        <h3 id="editModalTitle">Edit Data Undangan</h3>
+        <button type="button" class="icon-close" id="closeModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="editForm" class="modal-body">
+        <input type="hidden" id="edId">
+        <div>
+          <label for="edNama">Nama Lengkap &amp; Gelar *</label>
+          <input type="text" id="edNama" required>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="edInstansi">Instansi / Jabatan</label>
+            <input type="text" id="edInstansi">
+          </div>
+          <div>
+            <label for="edWa">No. WhatsApp</label>
+            <input type="text" id="edWa" placeholder="62812...">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="edStatus">Status Kehadiran</label>
+            <select id="edStatus">
+              <option value="belum">Belum Konfirmasi</option>
+              <option value="hadir">Hadir</option>
+              <option value="tidak">Berhalangan</option>
+            </select>
+          </div>
+          <div>
+            <label for="edJumlah">Jumlah Kursi</label>
+            <input type="number" id="edJumlah" min="0" max="10" value="1">
+          </div>
+        </div>
+        <div>
+          <label for="edUcapan">Ucapan &amp; Doa</label>
+          <textarea id="edUcapan" rows="3"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancelModal">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+
+</html>
