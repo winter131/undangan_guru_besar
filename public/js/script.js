@@ -2,8 +2,8 @@
   var $ = function(id){return document.getElementById(id);};
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Isi tanggal acara (format 2026-12-15T08:00:00+07:00) untuk menampilkan hitung mundur */
-  var EVENT_ISO = "";
+  /* Tanggal acara: Jumat, 11 Desember 2026 pukul 08:00 WIB */
+  var EVENT_ISO = "2026-12-11T08:00:00+07:00";
 
   /* ---------- scroll: progress bar, nav, rundown fill ---------- */
   var bar=$('bar'), nav=$('nav'), cover=$('top'), list=$('rundown'), fill=$('fill');
@@ -11,12 +11,12 @@
   function onScroll(){
     var h=document.documentElement.scrollHeight-innerHeight;
     bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
-    nav.classList.toggle('show', scrollY>cover.offsetHeight*0.6);
-    var r=list.getBoundingClientRect(), mid=innerHeight*0.6;
+    nav.classList.toggle('show', scrollY>cover.offsetHeight*0.55);
+    var r=list.getBoundingClientRect(), mid=innerHeight*0.62;
     var f=Math.max(0,Math.min(r.height-12, mid-r.top));
     fill.style.height=f+'px';
     items.forEach(function(li){
-      var t=li.getBoundingClientRect().top+21;
+      var t=li.getBoundingClientRect().top+14;
       li.classList.toggle('on', t<mid);
     });
   }
@@ -28,25 +28,63 @@
   if('IntersectionObserver' in window && !reduce){
     var io=new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-    },{threshold:0.15});
+    },{threshold:0.12});
     [].slice.call(document.querySelectorAll('.rv')).forEach(function(el,i){
-      el.style.animationDelay=((i%3)*0.08)+'s';
+      el.style.animationDelay=((i%3)*0.07)+'s';
       io.observe(el);
     });
   }
 
-  /* ---------- gold dust on cover ---------- */
+  /* ---------- subtle stage bokeh on cover only (clean & formal) ---------- */
   var cv=$('dust'), cx=cv.getContext('2d'), parts=[], W=0, H=0, visible=true;
   function sizeCv(){W=cv.width=cover.offsetWidth;H=cv.height=cover.offsetHeight;}
   sizeCv(); addEventListener('resize',sizeCv);
-  for(var i=0;i<46;i++){parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+0.5,v:Math.random()*0.00035+0.00012,a:Math.random()*0.5+0.25,p:Math.random()*6.28});}
+
+  for(var i=0;i<22;i++){
+    parts.push({
+      x:Math.random(),
+      y:Math.random(),
+      r:Math.random()*2.2+0.8,
+      vy:Math.random()*0.00018+0.00006,
+      a:Math.random()*0.32+0.12,
+      p:Math.random()*6.28
+    });
+  }
+
+  function drawGradCap(ctx, x, y, size, angle){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -size*0.42);
+    ctx.lineTo(size, 0);
+    ctx.lineTo(0, size*0.42);
+    ctx.lineTo(-size, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-size*0.52, size*0.24);
+    ctx.lineTo(-size*0.52, size*0.58);
+    ctx.quadraticCurveTo(0, size*0.84, size*0.52, size*0.58);
+    ctx.lineTo(size*0.52, size*0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle=ctx.fillStyle;
+    ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(size*0.76, size*0.08);
+    ctx.lineTo(size*0.84, size*0.7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function dust(t){
     cx.clearRect(0,0,W,H);
     parts.forEach(function(p){
-      p.y-=p.v*16; if(p.y<-0.02){p.y=1.02;p.x=Math.random();}
-      var x=(p.x+Math.sin(t/2200+p.p)*0.012)*W, y=p.y*H;
-      cx.globalAlpha=p.a*(0.6+0.4*Math.sin(t/700+p.p));
-      cx.fillStyle='#ead9ae';
+      p.y-=p.vy*16; if(p.y<-0.03){p.y=1.03;p.x=Math.random();}
+      var x=(p.x+Math.sin(t/2800+p.p)*0.01)*W, y=p.y*H;
+      cx.globalAlpha=p.a*(0.55+0.45*Math.sin(t/1100+p.p));
+      cx.fillStyle='#f3d883';
       cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();
     });
     if(visible) requestAnimationFrame(dust);
@@ -74,49 +112,101 @@
     }
   }
 
-  /* ---------- confetti ---------- */
-  function confetti(){
+  /* ---------- subtle ceremonial graduation burst ---------- */
+  function confetti(isOpening){
     if(reduce) return;
     var c=$('confetti'), g=c.getContext('2d');
     c.width=innerWidth; c.height=innerHeight;
-    var cols=['#e9c46a','#b38a3c','#ead9ae','#ffffff','#9fe0bb'];
+    var cols=['#f3d883','#c9962c','#ecd79a','#ffffff'];
     var ps=[];
-    for(var i=0;i<110;i++){ps.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*0.62,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,s:Math.random()*7+4,c:cols[i%cols.length],r:Math.random()*6.28,vr:(Math.random()-.5)*.4});}
+    var count = isOpening ? 42 : 85;
+    for(var i=0;i<count;i++){
+      var fromLeft = isOpening && i % 2 === 0;
+      ps.push({
+        x: isOpening ? (fromLeft ? innerWidth*0.14 : innerWidth*0.86) + (Math.random()-.5)*90 : innerWidth/2+(Math.random()-.5)*140,
+        y: isOpening ? innerHeight*0.72 : innerHeight*0.64,
+        vx: isOpening ? (fromLeft ? (Math.random()*6.5+1.5) : -(Math.random()*6.5+1.5)) : (Math.random()-.5)*13,
+        vy: -Math.random()*13-5,
+        s: Math.random()*5.5+3.5,
+        c: cols[i%cols.length],
+        r: Math.random()*6.28,
+        vr: (Math.random()-.5)*.22,
+        cap: i % 8 === 0
+      });
+    }
     var t0=performance.now();
+    var dur=isOpening ? 2400 : 2600;
     (function f(t){
       g.clearRect(0,0,c.width,c.height);
-      var k=(t-t0)/2800;
+      var k=(t-t0)/dur;
       ps.forEach(function(p){
-        p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.vx*=0.99;p.r+=p.vr;
-        g.save();g.globalAlpha=Math.max(0,1-k);g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore();
+        p.vy+=0.26;p.x+=p.vx;p.y+=p.vy;p.vx*=0.99;p.r+=p.vr;
+        g.save();
+        g.globalAlpha=Math.max(0,0.85*(1-Math.pow(k,1.3)));
+        g.fillStyle=p.c;
+        if(p.cap){
+          drawGradCap(g, p.x, p.y, p.s*1.35, p.r);
+        } else {
+          g.translate(p.x,p.y);g.rotate(p.r);g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+        }
+        g.restore();
       });
       if(k<1) requestAnimationFrame(f); else g.clearRect(0,0,c.width,c.height);
     })(t0);
+  }
+
+  /* Brief ceremonial graduation toss once on open */
+  if(!reduce){
+    setTimeout(function(){ confetti(true); }, 350);
   }
 
   /* ---------- RSVP (Strict Token + MySQL API) ---------- */
   var form=$('rsvpForm'), statusEl=$('status'), done=$('done'), strictNotice=$('strictNotice');
   var guestToken=null, saving=false;
 
+  function getJumlah(){
+    return $('jml2') && $('jml2').checked ? 2 : 1;
+  }
+
   function val(){
+    var hadir = $('stHadir').checked;
     return {
       nama:$('nama').value.trim(),
       instansi:$('instansi').value.trim(),
-      status:$('stHadir').checked?'hadir':'tidak',
-      jumlah:$('stHadir').checked?parseInt($('jumlah').value,10):0,
+      status:hadir?'hadir':'tidak',
+      jumlah:hadir?getJumlah():0,
+      alasan:$('alasan').value.trim(),
       ucapan:$('ucapan').value.trim()
     };
   }
   function setStatus(msg,cls){statusEl.textContent=msg;statusEl.className='status '+(cls||'');}
-  function syncJumlah(){ $('jumlahWrap').style.display=$('stHadir').checked?'block':'none'; syncWa(); }
+
+  function syncAttendanceFields(){
+    var hadir = $('stHadir').checked;
+    $('jumlahWrap').style.display = hadir ? 'block' : 'none';
+    if(hadir){
+      if(!$('alasan').value.trim()) $('alasan').value='-';
+    } else {
+      if($('alasan').value.trim()==='-') $('alasan').value='';
+    }
+    syncWa();
+  }
+
   function syncWa(){
     var v=val();
-    var t='Konfirmasi kehadiran Pengukuhan Guru Besar\nNama: '+(v.nama||'-')+'\nInstansi: '+(v.instansi||'-')+'\nStatus: '+(v.status==='hadir'?'Hadir ('+v.jumlah+' orang)':'Berhalangan')+(v.ucapan?'\nUcapan: '+v.ucapan:'');
+    var t='Konfirmasi Kehadiran Pengukuhan Guru Besar UIB\n'
+      +'Nama: '+(v.nama||'-')+'\n'
+      +'Jabatan/Instansi: '+(v.instansi||'-')+'\n'
+      +'Status: '+(v.status==='hadir'?'Hadir ('+v.jumlah+' orang)':'Berhalangan')
+      +(v.status==='tidak'&&v.alasan?'\nAlasan: '+v.alasan:'')
+      +(v.ucapan?'\nUcapan: '+v.ucapan:'');
     $('waLink').href='https://wa.me/6281200000000?text='+encodeURIComponent(t);
   }
-  ['stHadir','stTidak'].forEach(function(i){$(i).addEventListener('change',syncJumlah);});
-  ['nama','instansi','jumlah','ucapan'].forEach(function(i){$(i).addEventListener('input',syncWa);});
-  syncJumlah();
+
+  ['stHadir','stTidak'].forEach(function(i){$(i).addEventListener('change',syncAttendanceFields);});
+  ['jml1','jml2'].forEach(function(i){$(i).addEventListener('change',syncWa);});
+  ['nama','instansi','alasan','ucapan'].forEach(function(i){$(i).addEventListener('input',syncWa);});
+  syncAttendanceFields();
 
   function showStrictBlock(title, text){
     form.style.display='none';
@@ -149,7 +239,12 @@
       return;
     }
     var v=val();
-    if(!v.nama){setStatus('Isi nama lengkap Anda terlebih dahulu.','err');$('nama').focus();return;}
+    if(!v.nama){setStatus('Isi nama lengkap dan gelar Anda terlebih dahulu.','err');$('nama').focus();return;}
+    if(v.status==='tidak' && (!v.alasan || v.alasan==='-')){
+      setStatus('Mohon tuliskan alasan singkat apabila berhalangan hadir.','err');
+      $('alasan').focus();
+      return;
+    }
     if(saving)return;
     saving=true;$('kirim').disabled=true;setStatus('Menyimpan konfirmasi...');
     try{
@@ -211,14 +306,15 @@
       /* Isi form RSVP sesuai data tamu */
       $('nama').value=guest.nama||'';
       $('instansi').value=guest.instansi||'';
+      $('alasan').value=guest.alasan||(guest.status==='tidak'?'':'-');
       $('ucapan').value=guest.ucapan||'';
       if(guest.status==='tidak'){
         $('stTidak').checked=true;
       }else{
         $('stHadir').checked=true;
-        $('jumlah').value=String(guest.jumlah||1);
+        if(Number(guest.jumlah)>=2){$('jml2').checked=true;}else{$('jml1').checked=true;}
       }
-      syncJumlah();
+      syncAttendanceFields();
 
       if(guest.status==='hadir'||guest.status==='tidak'){
         showDone(guest,false);
@@ -226,7 +322,7 @@
     }catch(err){
       showStrictBlock(
         'Server Undangan Belum Terhubung',
-        'Pastikan server lokal (node server.js) sedang berjalan untuk memuat data undangan dan konfirmasi RSVP.'
+        'Pastikan server lokal (npm run dev) sedang berjalan untuk memuat data undangan dan konfirmasi RSVP.'
       );
     }
   }

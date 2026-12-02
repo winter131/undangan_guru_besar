@@ -24,7 +24,7 @@
     const pesan =
       `Yth. ${guest.nama}\n` +
       (guest.instansi ? `${guest.instansi}\n\n` : '\n') +
-      `Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam Rapat Senat Terbuka Pengukuhan Guru Besar.\n\n` +
+      `Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam Rapat Senat Terbuka Pengukuhan Guru Besar Universitas Internasional Batam (Jumat, 11 Desember 2026).\n\n` +
       `Silakan buka tautan undangan khusus berikut untuk detail acara dan konfirmasi kehadiran (RSVP):\n` +
       `${link}\n\n` +
       `Atas perhatian dan kehadiran Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.`;
@@ -120,9 +120,8 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty">${
-        allGuests.length ? 'Tidak ada tamu yang cocok dengan filter.' : 'Belum ada tamu undangan. Tambahkan nama di atas.'
-      }</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="empty">${allGuests.length ? 'Tidak ada tamu yang cocok dengan filter.' : 'Belum ada tamu undangan. Tambahkan nama di atas.'
+        }</td></tr>`;
       return;
     }
 
@@ -132,10 +131,13 @@
           g.status === 'hadir'
             ? `Hadir · ${g.jumlah} org`
             : g.status === 'tidak'
-            ? 'Berhalangan'
-            : 'Belum Konfirmasi';
+              ? 'Berhalangan'
+              : 'Belum Konfirmasi';
 
         const confirmTime = g.confirmed_at ? `<span class="confirm-time">${escapeHtml(formatDate(g.confirmed_at))}</span>` : '';
+        const alasanLine = g.status === 'tidak' && g.alasan && g.alasan !== '-'
+          ? `<span class="confirm-time">Alasan: ${escapeHtml(g.alasan)}</span>`
+          : '';
         const url = inviteUrl(g.token);
 
         return `
@@ -148,6 +150,7 @@
           </td>
           <td>
             <span class="badge ${g.status}">${badgeLabel}</span>
+            ${alasanLine}
             ${confirmTime}
           </td>
           <td class="ucapan-cell">${g.ucapan ? escapeHtml(g.ucapan) : '<span style="opacity:.45">—</span>'}</td>
@@ -279,10 +282,10 @@
       showToast('Belum ada data untuk di-export.');
       return;
     }
-    const header = ['Nama', 'Instansi', 'No WA', 'Status', 'Jumlah Kursi', 'Ucapan', 'Link Undangan', 'Waktu Konfirmasi'];
+    const header = ['Nama', 'Instansi', 'No WA', 'Status', 'Jumlah Kursi', 'Alasan Berhalangan', 'Ucapan', 'Link Undangan', 'Waktu Konfirmasi'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = allGuests.map((g) =>
-      [g.nama, g.instansi, g.no_wa, g.status, g.jumlah, g.ucapan, inviteUrl(g.token), g.confirmed_at || '']
+      [g.nama, g.instansi, g.no_wa, g.status, g.jumlah, g.alasan || '', g.ucapan, inviteUrl(g.token), g.confirmed_at || '']
         .map(esc)
         .join(',')
     );
@@ -323,6 +326,7 @@
       $('edWa').value = guest.no_wa || '';
       $('edStatus').value = guest.status || 'belum';
       $('edJumlah').value = guest.jumlah ?? 1;
+      $('edAlasan').value = guest.alasan || '';
       $('edUcapan').value = guest.ucapan || '';
       $('editModal').hidden = false;
       $('edNama').focus();
@@ -365,6 +369,7 @@
           no_wa: $('edWa').value.trim(),
           status: $('edStatus').value,
           jumlah: Number($('edJumlah').value),
+          alasan: $('edAlasan').value.trim(),
           ucapan: $('edUcapan').value.trim(),
         }),
       });

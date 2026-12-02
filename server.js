@@ -54,6 +54,7 @@ async function ensureSchema() {
       no_wa VARCHAR(30) DEFAULT NULL,
       status ENUM('belum', 'hadir', 'tidak') NOT NULL DEFAULT 'belum',
       jumlah TINYINT UNSIGNED NOT NULL DEFAULT 1,
+      alasan VARCHAR(300) DEFAULT NULL,
       ucapan TEXT DEFAULT NULL,
       confirmed_at DATETIME DEFAULT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -62,6 +63,13 @@ async function ensureSchema() {
       INDEX idx_nama (nama)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  /* Safe migration: add alasan column if table already existed */
+  try {
+    await pool.query('ALTER TABLE tamu ADD COLUMN alasan VARCHAR(300) DEFAULT NULL AFTER jumlah');
+  } catch (err) {
+    if (err.code !== 'ER_DUP_FIELDNAME' && err.errno !== 1060) throw err;
+  }
 }
 
 /* ---------- Health check ---------- */
@@ -82,7 +90,7 @@ app.get('/api/guest/:token', async (req, res) => {
   }
   try {
     const [rows] = await pool.query(
-      'SELECT id, token, nama, instansi, status, jumlah, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
+      'SELECT id, token, nama, instansi, status, jumlah, alasan, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
       [token]
     );
     if (!rows.length) {
@@ -100,7 +108,7 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
     return res.status(404).json({ error: 'Token undangan tidak valid.' });
   }
 
-  const { nama, instansi, status, jumlah, ucapan } = req.body || {};
+  const { nama, instansi, status, jumlah, alasan, ucapan } = req.body || {};
   if (status !== 'hadir' && status !== 'tidak') {
     return res.status(400).json({ error: 'Status kehadiran harus "hadir" atau "tidak".' });
   }
@@ -111,6 +119,7 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
   }
 
   const cleanInstansi = typeof instansi === 'string' && instansi.trim() ? instansi.trim().slice(0, 200) : null;
+  const cleanAlasan = typeof alasan === 'string' && alasan.trim() ? alasan.trim().slice(0, 300) : null;
   const cleanUcapan = typeof ucapan === 'string' && ucapan.trim() ? ucapan.trim().slice(0, 1000) : null;
   const parsedJumlah = status === 'hadir' ? Math.min(10, Math.max(1, parseInt(jumlah, 10) || 1)) : 0;
 
@@ -122,13 +131,13 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
 
     await pool.query(
       `UPDATE tamu
-       SET nama = ?, instansi = ?, status = ?, jumlah = ?, ucapan = ?, confirmed_at = NOW()
+       SET nama = ?, instansi = ?, status = ?, jumlah = ?, alasan = ?, ucapan = ?, confirmed_at = NOW()
        WHERE token = ?`,
-      [cleanNama, cleanInstansi, status, parsedJumlah, cleanUcapan, token]
+      [cleanNama, cleanInstansi, status, parsedJumlah, cleanAlasan, cleanUcapan, token]
     );
 
     const [updated] = await pool.query(
-      'SELECT id, token, nama, instansi, status, jumlah, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
+      'SELECT id, token, nama, instansi, status, jumlah, alasan, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
       [token]
     );
     res.json(updated[0]);
@@ -141,7 +150,7 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
 app.get('/api/admin/guests', async (_req, res) => {
   try {
     const [guests] = await pool.query(
-      `SELECT id, token, nama, instansi, no_wa, status, jumlah, ucapan, confirmed_at, created_at, updated_at
+      `SELECT id, token, nama, instansi, no_wa, status, jumlah, alasan, ucapan, confirmed_at, created_at, updated_at
        FROM tamu
        ORDER BY id DESC`
     );
@@ -224,7 +233,7 @@ app.put('/api/admin/guests/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) return res.status(400).json({ error: 'ID tidak valid.' });
 
-  const { nama, instansi, no_wa, status, jumlah, ucapan } = req.body || {};
+  const { nama, instansi, no_wa, status, jumlah, alasan, ucapan } = req.body || {};
   const cleanNama = typeof nama === 'string' ? nama.trim().slice(0, 150) : '';
   if (!cleanNama) return res.status(400).json({ error: 'Nama tamu tidak boleh kosong.' });
 
@@ -232,15 +241,16 @@ app.put('/api/admin/guests/:id', async (req, res) => {
   const cleanWa = cleanPhone(no_wa);
   const validStatus = ['belum', 'hadir', 'tidak'].includes(status) ? status : 'belum';
   const parsedJumlah = validStatus === 'hadir' ? Math.min(10, Math.max(1, parseInt(jumlah, 10) || 1)) : (validStatus === 'tidak' ? 0 : 1);
+  const cleanAlasan = typeof alasan === 'string' && alasan.trim() ? alasan.trim().slice(0, 300) : null;
   const cleanUcapan = typeof ucapan === 'string' && ucapan.trim() ? ucapan.trim().slice(0, 1000) : null;
 
   try {
     const [result] = await pool.query(
       `UPDATE tamu
-       SET nama = ?, instansi = ?, no_wa = ?, status = ?, jumlah = ?, ucapan = ?,
+       SET nama = ?, instansi = ?, no_wa = ?, status = ?, jumlah = ?, alasan = ?, ucapan = ?,
            confirmed_at = CASE WHEN ? = 'belum' THEN NULL ELSE COALESCE(confirmed_at, NOW()) END
        WHERE id = ?`,
-      [cleanNama, cleanInstansi, cleanWa, validStatus, parsedJumlah, cleanUcapan, validStatus, id]
+      [cleanNama, cleanInstansi, cleanWa, validStatus, parsedJumlah, cleanAlasan, cleanUcapan, validStatus, id]
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Tamu tidak ditemukan.' });
 
@@ -277,7 +287,7 @@ async function start() {
     console.error(`[DB] Peringatan: belum bisa konek ke MySQL (${err.message}). Cek .env dan pastikan MySQL menyala.`);
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`[Server] Undangan berjalan di http://localhost:${PORT}`);
     console.log(`[Server] Dashboard Panitia di http://localhost:${PORT}/admin`);
   });
