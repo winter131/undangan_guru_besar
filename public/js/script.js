@@ -2,23 +2,60 @@
   var $ = function(id){return document.getElementById(id);};
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Tanggal acara: Jumat, 11 Desember 2026 pukul 08:00 WIB */
+  /* ---------- Konfigurasi Acara & Tautan ---------- */
   var EVENT_ISO = "2026-12-11T08:00:00+07:00";
+  var BUKU_ORASI_URL = "";   /* Isi URL PDF / Google Drive Buku Orasi di sini */
+  var TWIBBON_URL = "";      /* Isi URL Twibbon di sini */
 
-  /* ---------- scroll: progress bar, nav, rundown fill ---------- */
-  var bar=$('bar'), nav=$('nav'), cover=$('top'), list=$('rundown'), fill=$('fill');
-  var items=[].slice.call(list.querySelectorAll('li'));
+  /* ---------- Opening Gate ("OPEN INVITATION") ---------- */
+  var gate=$('openingGate'), openBtn=$('openInviteBtn'), cover=$('top');
+  var opened = false;
+
+  function openInvitation(scrollToTarget){
+    if(opened) return;
+    opened = true;
+    document.body.classList.remove('locked');
+    if(gate) gate.classList.add('opened');
+    sizeCv();
+    onScroll();
+    if(!reduce) setTimeout(function(){ confetti(true); }, 250);
+    setTimeout(function(){
+      var targetEl = scrollToTarget ? document.querySelector(scrollToTarget) : cover;
+      if(targetEl) targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    }, 80);
+  }
+
+  if(openBtn){
+    openBtn.addEventListener('click', function(){ openInvitation('#top'); });
+  }
+  if(window.location.hash && ['#salam','#orasi','#acara','#rsvp'].indexOf(window.location.hash) >= 0){
+    openInvitation(window.location.hash);
+  }
+
+  /* ---------- Buku Orasi & Twibbon links ---------- */
+  function wireOptionalLink(id, url, label){
+    var el=$(id);
+    if(!el) return;
+    if(url){
+      el.href=url;
+    } else {
+      el.addEventListener('click', function(e){
+        e.preventDefault();
+        alert('Tautan ' + label + ' akan segera diperbarui oleh panitia.');
+      });
+    }
+  }
+  wireOptionalLink('btnBukuOrasi', BUKU_ORASI_URL, 'Buku Orasi');
+  wireOptionalLink('btnTwibbon', TWIBBON_URL, 'Twibbon');
+
+  /* ---------- scroll: progress bar & nav ---------- */
+  var bar=$('bar'), nav=$('nav');
   function onScroll(){
     var h=document.documentElement.scrollHeight-innerHeight;
     bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
-    nav.classList.toggle('show', scrollY>cover.offsetHeight*0.55);
-    var r=list.getBoundingClientRect(), mid=innerHeight*0.62;
-    var f=Math.max(0,Math.min(r.height-12, mid-r.top));
-    fill.style.height=f+'px';
-    items.forEach(function(li){
-      var t=li.getBoundingClientRect().top+14;
-      li.classList.toggle('on', t<mid);
-    });
+    if(opened && cover){
+      nav.classList.toggle('show', scrollY > (cover.offsetTop + cover.offsetHeight * 0.45));
+    }
   }
   addEventListener('scroll',onScroll,{passive:true});
   addEventListener('resize',onScroll);
@@ -35,9 +72,13 @@
     });
   }
 
-  /* ---------- subtle stage bokeh on cover only (clean & formal) ---------- */
+  /* ---------- subtle stage bokeh on cover only ---------- */
   var cv=$('dust'), cx=cv.getContext('2d'), parts=[], W=0, H=0, visible=true;
-  function sizeCv(){W=cv.width=cover.offsetWidth;H=cv.height=cover.offsetHeight;}
+  function sizeCv(){
+    if(!cv || !cover) return;
+    W=cv.width=cover.offsetWidth || window.innerWidth;
+    H=cv.height=cover.offsetHeight || window.innerHeight;
+  }
   sizeCv(); addEventListener('resize',sizeCv);
 
   for(var i=0;i<22;i++){
@@ -79,19 +120,21 @@
   }
 
   function dust(t){
-    cx.clearRect(0,0,W,H);
-    parts.forEach(function(p){
-      p.y-=p.vy*16; if(p.y<-0.03){p.y=1.03;p.x=Math.random();}
-      var x=(p.x+Math.sin(t/2800+p.p)*0.01)*W, y=p.y*H;
-      cx.globalAlpha=p.a*(0.55+0.45*Math.sin(t/1100+p.p));
-      cx.fillStyle='#f3d883';
-      cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();
-    });
+    if(W && H){
+      cx.clearRect(0,0,W,H);
+      parts.forEach(function(p){
+        p.y-=p.vy*16; if(p.y<-0.03){p.y=1.03;p.x=Math.random();}
+        var x=(p.x+Math.sin(t/2800+p.p)*0.01)*W, y=p.y*H;
+        cx.globalAlpha=p.a*(0.55+0.45*Math.sin(t/1100+p.p));
+        cx.fillStyle='#f3d883';
+        cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();
+      });
+    }
     if(visible) requestAnimationFrame(dust);
   }
   if(!reduce){
     requestAnimationFrame(dust);
-    if('IntersectionObserver' in window){
+    if('IntersectionObserver' in window && cover){
       new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(dust);}visible=v;}).observe(cover);
     }
   }
@@ -155,58 +198,45 @@
     })(t0);
   }
 
-  /* Brief ceremonial graduation toss once on open */
-  if(!reduce){
-    setTimeout(function(){ confetti(true); }, 350);
-  }
-
-  /* ---------- RSVP (Strict Token + MySQL API) ---------- */
+  /* ---------- RSVP (Strict Token + Luring/Daring/Tidak Hadir) ---------- */
   var form=$('rsvpForm'), statusEl=$('status'), done=$('done'), strictNotice=$('strictNotice');
   var guestToken=null, saving=false;
 
-  function getJumlah(){
-    return $('jml2') && $('jml2').checked ? 2 : 1;
+  function getSelectedStatus(){
+    if($('stDaring') && $('stDaring').checked) return 'hadir_daring';
+    if($('stTidak') && $('stTidak').checked) return 'tidak';
+    return 'hadir_luring';
+  }
+
+  function statusLabel(st){
+    if(st==='hadir_luring' || st==='hadir') return 'Hadir Luring';
+    if(st==='hadir_daring') return 'Hadir Daring';
+    return 'Tidak Hadir';
   }
 
   function val(){
-    var hadir = $('stHadir').checked;
     return {
       nama:$('nama').value.trim(),
       instansi:$('instansi').value.trim(),
-      status:hadir?'hadir':'tidak',
-      jumlah:hadir?getJumlah():0,
-      alasan:$('alasan').value.trim(),
+      status:getSelectedStatus(),
       ucapan:$('ucapan').value.trim()
     };
   }
   function setStatus(msg,cls){statusEl.textContent=msg;statusEl.className='status '+(cls||'');}
 
-  function syncAttendanceFields(){
-    var hadir = $('stHadir').checked;
-    $('jumlahWrap').style.display = hadir ? 'block' : 'none';
-    if(hadir){
-      if(!$('alasan').value.trim()) $('alasan').value='-';
-    } else {
-      if($('alasan').value.trim()==='-') $('alasan').value='';
-    }
-    syncWa();
-  }
-
   function syncWa(){
     var v=val();
-    var t='Konfirmasi Kehadiran Pengukuhan Guru Besar UIB\n'
+    var t='Konfirmasi Kehadiran Sidang Terbuka Senat Pengukuhan Guru Besar UIB\n'
       +'Nama: '+(v.nama||'-')+'\n'
       +'Jabatan/Instansi: '+(v.instansi||'-')+'\n'
-      +'Status: '+(v.status==='hadir'?'Hadir ('+v.jumlah+' orang)':'Berhalangan')
-      +(v.status==='tidak'&&v.alasan?'\nAlasan: '+v.alasan:'')
+      +'Status: '+statusLabel(v.status)
       +(v.ucapan?'\nUcapan: '+v.ucapan:'');
     $('waLink').href='https://wa.me/6281200000000?text='+encodeURIComponent(t);
   }
 
-  ['stHadir','stTidak'].forEach(function(i){$(i).addEventListener('change',syncAttendanceFields);});
-  ['jml1','jml2'].forEach(function(i){$(i).addEventListener('change',syncWa);});
-  ['nama','instansi','alasan','ucapan'].forEach(function(i){$(i).addEventListener('input',syncWa);});
-  syncAttendanceFields();
+  ['stLuring','stDaring','stTidak'].forEach(function(i){if($(i)) $(i).addEventListener('change',syncWa);});
+  ['nama','instansi','ucapan'].forEach(function(i){if($(i)) $(i).addEventListener('input',syncWa);});
+  syncWa();
 
   function showStrictBlock(title, text){
     form.style.display='none';
@@ -221,11 +251,16 @@
     form.style.display='none';
     done.style.display='block';
     done.classList.remove('show'); void done.offsetWidth; done.classList.add('show');
-    $('doneTitle').textContent=v.status==='hadir'?'Terima kasih, kehadiran Anda tercatat':'Terima kasih, konfirmasi Anda tercatat';
-    $('doneText').textContent=v.status==='hadir'
-      ? (v.nama+' · '+v.jumlah+' orang. Sampai jumpa di acara.')
-      : (v.nama+'. Kami memahami dan menghargai kabar dari Anda.');
-    if(celebrate && v.status==='hadir') confetti();
+    var isAttend = v.status==='hadir_luring' || v.status==='hadir_daring' || v.status==='hadir';
+    $('doneTitle').textContent = v.status==='hadir_daring'
+      ? 'Terima kasih, kehadiran daring Anda tercatat'
+      : isAttend
+      ? 'Terima kasih, kehadiran luring Anda tercatat'
+      : 'Terima kasih, konfirmasi Anda tercatat';
+    $('doneText').textContent = isAttend
+      ? (v.nama + ' · ' + statusLabel(v.status) + '. Sampai jumpa di acara.')
+      : (v.nama + '. Kami memahami dan menghargai kabar dari Anda.');
+    if(celebrate && isAttend) confetti(false);
   }
 
   $('ubah').addEventListener('click',function(){
@@ -240,11 +275,6 @@
     }
     var v=val();
     if(!v.nama){setStatus('Isi nama lengkap dan gelar Anda terlebih dahulu.','err');$('nama').focus();return;}
-    if(v.status==='tidak' && (!v.alasan || v.alasan==='-')){
-      setStatus('Mohon tuliskan alasan singkat apabila berhalangan hadir.','err');
-      $('alasan').focus();
-      return;
-    }
     if(saving)return;
     saving=true;$('kirim').disabled=true;setStatus('Menyimpan konfirmasi...');
     try{
@@ -286,12 +316,11 @@
       var guest=await res.json();
       guestToken=guest.token;
 
-      /* Personalisasi cover & salam */
-      $('guestBannerName').textContent=guest.nama;
-      $('guestBannerOrg').textContent=guest.instansi||'';
-      $('guestBannerOrg').style.display=guest.instansi?'block':'none';
-      $('guestBanner').hidden=false;
+      /* Personalisasi Opening Gate "Kepada Yth:" */
+      if($('gateGuestName')) $('gateGuestName').textContent = guest.nama;
+      if($('gateGuestOrg')) $('gateGuestOrg').textContent = guest.instansi || '';
 
+      /* Personalisasi Salam */
       var greetEl=$('greetTo');
       greetEl.textContent='';
       greetEl.appendChild(document.createTextNode('Kepada Yth. '));
@@ -306,17 +335,17 @@
       /* Isi form RSVP sesuai data tamu */
       $('nama').value=guest.nama||'';
       $('instansi').value=guest.instansi||'';
-      $('alasan').value=guest.alasan||(guest.status==='tidak'?'':'-');
       $('ucapan').value=guest.ucapan||'';
       if(guest.status==='tidak'){
         $('stTidak').checked=true;
-      }else{
-        $('stHadir').checked=true;
-        if(Number(guest.jumlah)>=2){$('jml2').checked=true;}else{$('jml1').checked=true;}
+      } else if(guest.status==='hadir_daring'){
+        $('stDaring').checked=true;
+      } else {
+        $('stLuring').checked=true;
       }
-      syncAttendanceFields();
+      syncWa();
 
-      if(guest.status==='hadir'||guest.status==='tidak'){
+      if(guest.status==='hadir_luring'||guest.status==='hadir_daring'||guest.status==='hadir'||guest.status==='tidak'){
         showDone(guest,false);
       }
     }catch(err){

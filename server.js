@@ -18,6 +18,9 @@ const dbConfig = {
   charset: 'utf8mb4',
 };
 
+const rawTable = String(process.env.DB_TABLE || 'tamu').trim();
+const TABLE_NAME = /^[a-zA-Z0-9_]+$/.test(rawTable) ? rawTable : 'tamu';
+
 const pool = mysql.createPool(dbConfig);
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -46,13 +49,13 @@ function cleanPhone(raw) {
 
 async function ensureSchema() {
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS tamu (
+    CREATE TABLE IF NOT EXISTS \`${TABLE_NAME}\` (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
       token VARCHAR(32) NOT NULL UNIQUE,
       nama VARCHAR(150) NOT NULL,
       instansi VARCHAR(200) DEFAULT NULL,
       no_wa VARCHAR(30) DEFAULT NULL,
-      status ENUM('belum', 'hadir', 'tidak') NOT NULL DEFAULT 'belum',
+      status ENUM('belum', 'hadir_luring', 'hadir_daring', 'tidak', 'hadir') NOT NULL DEFAULT 'belum',
       jumlah TINYINT UNSIGNED NOT NULL DEFAULT 1,
       alasan VARCHAR(300) DEFAULT NULL,
       ucapan TEXT DEFAULT NULL,
@@ -64,11 +67,18 @@ async function ensureSchema() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
 
-  /* Safe migration: add alasan column if table already existed */
+  /* Safe migrations for existing tables */
   try {
-    await pool.query('ALTER TABLE tamu ADD COLUMN alasan VARCHAR(300) DEFAULT NULL AFTER jumlah');
+    await pool.query(`ALTER TABLE \`${TABLE_NAME}\` ADD COLUMN alasan VARCHAR(300) DEFAULT NULL AFTER jumlah`);
   } catch (err) {
     if (err.code !== 'ER_DUP_FIELDNAME' && err.errno !== 1060) throw err;
+  }
+  try {
+    await pool.query(
+      `ALTER TABLE \`${TABLE_NAME}\` MODIFY COLUMN status ENUM('belum', 'hadir_luring', 'hadir_daring', 'tidak', 'hadir') NOT NULL DEFAULT 'belum'`
+    );
+  } catch (err) {
+    console.warn('[DB] Peringatan migrasi ENUM status:', err.message);
   }
 }
 
@@ -90,7 +100,7 @@ app.get('/api/guest/:token', async (req, res) => {
   }
   try {
     const [rows] = await pool.query(
-      'SELECT id, token, nama, instansi, status, jumlah, alasan, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
+      `SELECT id, token, nama, instansi, status, jumlah, alasan, ucapan, confirmed_at FROM \`${TABLE_NAME}\` WHERE token = ? LIMIT 1`,
       [token]
     );
     if (!rows.length) {
@@ -108,36 +118,36 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
     return res.status(404).json({ error: 'Token undangan tidak valid.' });
   }
 
-  const { nama, instansi, status, jumlah, alasan, ucapan } = req.body || {};
-  if (status !== 'hadir' && status !== 'tidak') {
-    return res.status(400).json({ error: 'Status kehadiran harus "hadir" atau "tidak".' });
+  const { nama, instansi, status, ucapan } = req.body || {};
+  const allowedStatuses = ['hadir_luring', 'hadir_daring', 'tidak'];
+  if (!allowedStatuses.includes(status)) {
+    return res.status(400).json({ error: 'Pilih status kehadiran: Hadir Luring, Hadir Daring, atau Tidak Hadir.' });
   }
 
   const cleanNama = typeof nama === 'string' ? nama.trim().slice(0, 150) : '';
   if (!cleanNama) {
-    return res.status(400).json({ error: 'Nama lengkap tidak boleh kosong.' });
+    return res.status(400).json({ error: 'Nama lengkap dan gelar tidak boleh kosong.' });
   }
 
   const cleanInstansi = typeof instansi === 'string' && instansi.trim() ? instansi.trim().slice(0, 200) : null;
-  const cleanAlasan = typeof alasan === 'string' && alasan.trim() ? alasan.trim().slice(0, 300) : null;
   const cleanUcapan = typeof ucapan === 'string' && ucapan.trim() ? ucapan.trim().slice(0, 1000) : null;
-  const parsedJumlah = status === 'hadir' ? Math.min(10, Math.max(1, parseInt(jumlah, 10) || 1)) : 0;
+  const parsedJumlah = status === 'tidak' ? 0 : 1;
 
   try {
-    const [existing] = await pool.query('SELECT id FROM tamu WHERE token = ? LIMIT 1', [token]);
+    const [existing] = await pool.query(`SELECT id FROM \`${TABLE_NAME}\` WHERE token = ? LIMIT 1`, [token]);
     if (!existing.length) {
       return res.status(404).json({ error: 'Tautan undangan tidak terdaftar.' });
     }
 
     await pool.query(
-      `UPDATE tamu
-       SET nama = ?, instansi = ?, status = ?, jumlah = ?, alasan = ?, ucapan = ?, confirmed_at = NOW()
+      `UPDATE \`${TABLE_NAME}\`
+       SET nama = ?, instansi = ?, status = ?, jumlah = ?, ucapan = ?, confirmed_at = NOW()
        WHERE token = ?`,
-      [cleanNama, cleanInstansi, status, parsedJumlah, cleanAlasan, cleanUcapan, token]
+      [cleanNama, cleanInstansi, status, parsedJumlah, cleanUcapan, token]
     );
 
     const [updated] = await pool.query(
-      'SELECT id, token, nama, instansi, status, jumlah, alasan, ucapan, confirmed_at FROM tamu WHERE token = ? LIMIT 1',
+      `SELECT id, token, nama, instansi, status, jumlah, ucapan, confirmed_at FROM \`${TABLE_NAME}\` WHERE token = ? LIMIT 1`,
       [token]
     );
     res.json(updated[0]);
@@ -151,15 +161,16 @@ app.get('/api/admin/guests', async (_req, res) => {
   try {
     const [guests] = await pool.query(
       `SELECT id, token, nama, instansi, no_wa, status, jumlah, alasan, ucapan, confirmed_at, created_at, updated_at
-       FROM tamu
+       FROM \`${TABLE_NAME}\`
        ORDER BY id DESC`
     );
 
-    const summary = { total: guests.length, hadir: 0, tidak: 0, belum: 0, kursi: 0 };
+    const summary = { total: guests.length, hadir_luring: 0, hadir_daring: 0, tidak: 0, belum: 0 };
     for (const g of guests) {
-      if (g.status === 'hadir') {
-        summary.hadir++;
-        summary.kursi += Number(g.jumlah || 0);
+      if (g.status === 'hadir_luring' || g.status === 'hadir') {
+        summary.hadir_luring++;
+      } else if (g.status === 'hadir_daring') {
+        summary.hadir_daring++;
       } else if (g.status === 'tidak') {
         summary.tidak++;
       } else {
@@ -199,7 +210,7 @@ app.post('/api/admin/guests', async (req, res) => {
         const token = generateToken(8);
         try {
           const [result] = await conn.query(
-            'INSERT INTO tamu (token, nama, instansi, no_wa) VALUES (?, ?, ?, ?)',
+            `INSERT INTO \`${TABLE_NAME}\` (token, nama, instansi, no_wa) VALUES (?, ?, ?, ?)`,
             [token, item.nama, item.instansi, item.no_wa]
           );
           created.push({
@@ -233,28 +244,27 @@ app.put('/api/admin/guests/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) return res.status(400).json({ error: 'ID tidak valid.' });
 
-  const { nama, instansi, no_wa, status, jumlah, alasan, ucapan } = req.body || {};
+  const { nama, instansi, no_wa, status, ucapan } = req.body || {};
   const cleanNama = typeof nama === 'string' ? nama.trim().slice(0, 150) : '';
   if (!cleanNama) return res.status(400).json({ error: 'Nama tamu tidak boleh kosong.' });
 
   const cleanInstansi = typeof instansi === 'string' && instansi.trim() ? instansi.trim().slice(0, 200) : null;
   const cleanWa = cleanPhone(no_wa);
-  const validStatus = ['belum', 'hadir', 'tidak'].includes(status) ? status : 'belum';
-  const parsedJumlah = validStatus === 'hadir' ? Math.min(10, Math.max(1, parseInt(jumlah, 10) || 1)) : (validStatus === 'tidak' ? 0 : 1);
-  const cleanAlasan = typeof alasan === 'string' && alasan.trim() ? alasan.trim().slice(0, 300) : null;
+  const validStatus = ['belum', 'hadir_luring', 'hadir_daring', 'tidak'].includes(status) ? status : 'belum';
+  const parsedJumlah = validStatus === 'tidak' ? 0 : 1;
   const cleanUcapan = typeof ucapan === 'string' && ucapan.trim() ? ucapan.trim().slice(0, 1000) : null;
 
   try {
     const [result] = await pool.query(
-      `UPDATE tamu
-       SET nama = ?, instansi = ?, no_wa = ?, status = ?, jumlah = ?, alasan = ?, ucapan = ?,
+      `UPDATE \`${TABLE_NAME}\`
+       SET nama = ?, instansi = ?, no_wa = ?, status = ?, jumlah = ?, ucapan = ?,
            confirmed_at = CASE WHEN ? = 'belum' THEN NULL ELSE COALESCE(confirmed_at, NOW()) END
        WHERE id = ?`,
-      [cleanNama, cleanInstansi, cleanWa, validStatus, parsedJumlah, cleanAlasan, cleanUcapan, validStatus, id]
+      [cleanNama, cleanInstansi, cleanWa, validStatus, parsedJumlah, cleanUcapan, validStatus, id]
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Tamu tidak ditemukan.' });
 
-    const [rows] = await pool.query('SELECT * FROM tamu WHERE id = ? LIMIT 1', [id]);
+    const [rows] = await pool.query(`SELECT * FROM \`${TABLE_NAME}\` WHERE id = ? LIMIT 1`, [id]);
     res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: 'Gagal memperbarui data tamu.', detail: err.message });
@@ -266,7 +276,7 @@ app.delete('/api/admin/guests/:id', async (req, res) => {
   if (!id) return res.status(400).json({ error: 'ID tidak valid.' });
 
   try {
-    const [result] = await pool.query('DELETE FROM tamu WHERE id = ?', [id]);
+    const [result] = await pool.query(`DELETE FROM \`${TABLE_NAME}\` WHERE id = ?`, [id]);
     if (!result.affectedRows) return res.status(404).json({ error: 'Tamu tidak ditemukan.' });
     res.json({ ok: true, id });
   } catch (err) {
@@ -282,7 +292,7 @@ app.get('/admin', (_req, res) => {
 async function start() {
   try {
     await ensureSchema();
-    console.log(`[DB] Terhubung ke MySQL (${dbConfig.database}) & tabel tamu siap.`);
+    console.log(`[DB] Terhubung ke MySQL (${dbConfig.database}.${TABLE_NAME}) & tabel siap.`);
   } catch (err) {
     console.error(`[DB] Peringatan: belum bisa konek ke MySQL (${err.message}). Cek .env dan pastikan MySQL menyala.`);
   }

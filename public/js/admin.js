@@ -93,10 +93,10 @@
       if (!res.ok) throw new Error(data.error || 'Gagal memuat tamu');
 
       allGuests = data.guests || [];
-      const s = data.summary || { total: 0, hadir: 0, tidak: 0, belum: 0, kursi: 0 };
+      const s = data.summary || { total: 0, hadir_luring: 0, hadir_daring: 0, tidak: 0, belum: 0 };
       $('stTotal').textContent = s.total;
-      $('stHadir').textContent = s.hadir;
-      $('stKursi').textContent = s.kursi;
+      $('stLuring').textContent = s.hadir_luring;
+      $('stDaring').textContent = s.hadir_daring;
       $('stTidak').textContent = s.tidak;
       $('stBelum').textContent = s.belum;
 
@@ -110,7 +110,8 @@
     const tbody = $('guestRows');
     const q = searchQuery.toLowerCase();
     const filtered = allGuests.filter((g) => {
-      if (activeFilter !== 'all' && g.status !== activeFilter) return false;
+      const normalized = g.status === 'hadir' ? 'hadir_luring' : g.status;
+      if (activeFilter !== 'all' && normalized !== activeFilter) return false;
       if (!q) return true;
       return (
         (g.nama || '').toLowerCase().includes(q) ||
@@ -128,16 +129,15 @@
     tbody.innerHTML = filtered
       .map((g, idx) => {
         const badgeLabel =
-          g.status === 'hadir'
-            ? `Hadir · ${g.jumlah} org`
-            : g.status === 'tidak'
-              ? 'Berhalangan'
-              : 'Belum Konfirmasi';
+          g.status === 'hadir_luring' || g.status === 'hadir'
+            ? 'Hadir Luring'
+            : g.status === 'hadir_daring'
+              ? 'Hadir Daring'
+              : g.status === 'tidak'
+                ? 'Tidak Hadir'
+                : 'Belum Konfirmasi';
 
         const confirmTime = g.confirmed_at ? `<span class="confirm-time">${escapeHtml(formatDate(g.confirmed_at))}</span>` : '';
-        const alasanLine = g.status === 'tidak' && g.alasan && g.alasan !== '-'
-          ? `<span class="confirm-time">Alasan: ${escapeHtml(g.alasan)}</span>`
-          : '';
         const url = inviteUrl(g.token);
 
         return `
@@ -150,7 +150,6 @@
           </td>
           <td>
             <span class="badge ${g.status}">${badgeLabel}</span>
-            ${alasanLine}
             ${confirmTime}
           </td>
           <td class="ucapan-cell">${g.ucapan ? escapeHtml(g.ucapan) : '<span style="opacity:.45">—</span>'}</td>
@@ -282,10 +281,12 @@
       showToast('Belum ada data untuk di-export.');
       return;
     }
-    const header = ['Nama', 'Instansi', 'No WA', 'Status', 'Jumlah Kursi', 'Alasan Berhalangan', 'Ucapan', 'Link Undangan', 'Waktu Konfirmasi'];
+    const header = ['Nama', 'Instansi', 'No WA', 'Status', 'Ucapan', 'Link Undangan', 'Waktu Konfirmasi'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const statusText = (s) =>
+      s === 'hadir_luring' || s === 'hadir' ? 'Hadir Luring' : s === 'hadir_daring' ? 'Hadir Daring' : s === 'tidak' ? 'Tidak Hadir' : 'Belum Konfirmasi';
     const rows = allGuests.map((g) =>
-      [g.nama, g.instansi, g.no_wa, g.status, g.jumlah, g.alasan || '', g.ucapan, inviteUrl(g.token), g.confirmed_at || '']
+      [g.nama, g.instansi, g.no_wa, statusText(g.status), g.ucapan, inviteUrl(g.token), g.confirmed_at || '']
         .map(esc)
         .join(',')
     );
@@ -324,9 +325,7 @@
       $('edNama').value = guest.nama || '';
       $('edInstansi').value = guest.instansi || '';
       $('edWa').value = guest.no_wa || '';
-      $('edStatus').value = guest.status || 'belum';
-      $('edJumlah').value = guest.jumlah ?? 1;
-      $('edAlasan').value = guest.alasan || '';
+      $('edStatus').value = guest.status === 'hadir' ? 'hadir_luring' : (guest.status || 'belum');
       $('edUcapan').value = guest.ucapan || '';
       $('editModal').hidden = false;
       $('edNama').focus();
@@ -368,8 +367,6 @@
           instansi: $('edInstansi').value.trim(),
           no_wa: $('edWa').value.trim(),
           status: $('edStatus').value,
-          jumlah: Number($('edJumlah').value),
-          alasan: $('edAlasan').value.trim(),
           ucapan: $('edUcapan').value.trim(),
         }),
       });

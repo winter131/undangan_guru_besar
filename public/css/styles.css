@@ -1,4 +1,4 @@
-/* Full-Screen UIB Pengukuhan Guru Besar Layout (matched 1:1 to desain_undangan.png) */
+/* Full-Screen UIB Pengukuhan Guru Besar Layout (matched 1:1 to undanan layout.jpg & undangan.pdf) */
 :root{
   --navy:#061c47;
   --navy-2:#0a265e;
@@ -10,7 +10,7 @@
   --gold-soft:#ecd79a;
   --gold-dark:#8d6214;
   --text-dark:#172238;
-  --line-gold:rgba(218,176,82,.72);
+  --line-gold:rgba(218,176,82,.75);
   --ok:#8de0b0;
   --serif:"Playfair Display",Georgia,serif;
   --script:"Great Vibes",cursive;
@@ -20,50 +20,95 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:var(--navy);color:#f3f5fa;font-family:var(--sans);font-size:16px;line-height:1.65;overflow-x:hidden}
+body.locked{overflow:hidden}
 h1,h2,h3{margin:0}
 p{margin:0}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--gold-hi);outline-offset:2px}
 
-/* Full-screen fluid container */
 .wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4.5vw,56px);position:relative;z-index:2}
 
 /* Progress + Floating Nav */
 #bar{position:fixed;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transform-origin:0 50%;transform:scaleX(0);z-index:60}
-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;gap:8px;padding:12px 16px;background:rgba(7,23,57,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(236,215,154,.2);transform:translateY(-110%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;gap:8px;padding:12px 16px;background:rgba(6,28,71,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(236,215,154,.2);transform:translateY(-110%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 nav.show{transform:none}
-nav a{color:#dce3f2;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:999px;transition:background .2s}
+nav a{color:#dce3f2;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 15px;border-radius:999px;transition:background .2s}
 nav a:hover{background:rgba(255,255,255,.1)}
 nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#12100a}
 
-/* ==================== HERO / COVER (FULL-SCREEN) ==================== */
-.cover{
+/* ==================== OPENING GATE ("OPEN INVITATION") ==================== */
+.opening-gate{
   position:relative;
   min-height:100vh;
   min-height:100svh;
   display:flex;
   align-items:center;
-  padding:clamp(34px,5vh,56px) 0 clamp(44px,6vh,64px);
+  justify-content:center;
+  padding:clamp(46px,7vh,76px) 0 clamp(44px,6vh,64px);
   text-align:center;
   overflow:hidden;
   background:
-    radial-gradient(ellipse 65% 45% at 50% 48%, rgba(28,60,128,.55) 0%, transparent 70%),
-    radial-gradient(circle at 8% 4%, rgba(255,236,174,.38) 0%, rgba(201,150,44,.14) 18%, transparent 42%),
-    linear-gradient(178deg, #05163a 0%, var(--navy) 50%, var(--navy) 100%);
+    radial-gradient(ellipse 68% 48% at 50% 42%, rgba(24,58,132,.52) 0%, transparent 72%),
+    linear-gradient(180deg, #05163a 0%, var(--navy) 60%, var(--navy) 100%);
+  transition:opacity .65s ease, transform .65s ease;
 }
-.top-ribbon{position:absolute;top:0;left:0;width:clamp(260px,45vw,620px);height:clamp(110px,18vw,220px);pointer-events:none;z-index:1}
+.opening-gate.opened{
+  min-height:auto;
+  padding:clamp(46px,6vh,68px) 0 clamp(38px,5vh,54px);
+}
+.gate-ribbon{position:absolute;top:0;left:0;width:100%;height:clamp(100px,15vw,190px);pointer-events:none;z-index:1}
+.gate-flare-l{top:10px;left:clamp(10px,6vw,90px)}
+.gate-flare-r{top:46%;right:-60px;left:auto}
+
+.kepada-box{
+  max-width:680px;
+  min-height:132px;
+  margin:clamp(28px,4vh,42px) auto 0;
+  border:1.5px solid var(--line-gold);
+  border-radius:10px;
+  padding:20px 28px 24px;
+  background:rgba(6,28,71,.58);
+  backdrop-filter:blur(6px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.kepada-label{font-style:italic;font-size:15px;color:#dce4f5;margin-bottom:4px}
+.kepada-name{font-family:var(--serif);font-size:clamp(22px,3vw,30px);line-height:1.25;color:#fff;font-weight:700}
+.kepada-org{font-size:14px;color:var(--gold-soft)}
+.kepada-org:empty{display:none}
+
+.invite-content{transition:opacity .6s ease}
+body.locked .invite-content{display:none}
+
+/* ==================== MAIN HERO / COVER ==================== */
+.cover{
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  padding:clamp(42px,6vh,68px) 0 clamp(44px,6vh,64px);
+  text-align:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 48%, rgba(24,58,132,.5) 0%, transparent 72%),
+    linear-gradient(178deg, #05163a 0%, var(--navy) 48%, var(--navy) 100%);
+}
+.top-ribbon{position:absolute;top:0;left:0;width:clamp(260px,46vw,620px);height:clamp(90px,15vw,180px);pointer-events:none;z-index:1}
 .sunburst{
   position:absolute;
-  top:-30px;left:clamp(10px,5vw,70px);
   width:240px;height:240px;
-  background:radial-gradient(circle, rgba(255,248,214,.78) 0%, rgba(242,214,128,.34) 16%, rgba(201,150,44,.1) 42%, transparent 70%);
+  background:radial-gradient(circle, rgba(255,248,214,.72) 0%, rgba(242,214,128,.3) 16%, rgba(201,150,44,.08) 42%, transparent 70%);
   pointer-events:none;
   z-index:1;
 }
+.hero-flare-r{top:20px;right:clamp(10px,5vw,70px)}
 #dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
-/* UIB Brand Lockup with white rounded square behind uib mark */
-.brand{display:inline-flex;align-items:center;justify-content:center;margin-bottom:20px}
+/* UIB Brand Lockup */
+.brand{display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px}
 .brand-logo-wrap{position:relative;display:inline-flex;align-items:center}
 .brand-logo-wrap::before{
   content:"";
@@ -79,7 +124,7 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 }
 .brand-logo{position:relative;z-index:1;height:clamp(54px,6.5vw,70px);width:auto;display:block}
 
-.eyebrow{font-size:clamp(12px,1.5vw,15px);letter-spacing:.38em;text-transform:uppercase;color:var(--gold-soft);font-weight:600;margin-bottom:8px}
+.eyebrow{font-size:clamp(12px,1.5vw,15px);letter-spacing:.36em;text-transform:uppercase;color:var(--gold-soft);font-weight:600;margin-bottom:8px}
 .script-title{font-family:var(--script);font-size:clamp(46px,7.5vw,68px);line-height:1;color:#fff;margin-bottom:2px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
 
 .title-wreath{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);margin:4px auto 14px}
@@ -88,6 +133,7 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 .laurel-right{animation:swayR 5.5s ease-in-out infinite}
 @keyframes swayL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-3.5deg)}}
 @keyframes swayR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(3.5deg)}}
+
 .title-stack{display:flex;flex-direction:column;align-items:center}
 .sub-h1{font-family:var(--serif);font-size:clamp(24px,4vw,40px);font-weight:700;letter-spacing:.09em;color:#fff;line-height:1.1}
 .gold-text{
@@ -107,34 +153,26 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 
 .theme{max-width:640px;margin:0 auto;font-style:italic;font-size:clamp(14px,1.5vw,16px);color:#dce3f2;line-height:1.6}
 
-/* Honoree Portrait Cards (Pop-out portraits above top border!) */
+/* Frameless Portraits (matching undanan layout.jpg!) */
 .honorees{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:clamp(18px,3vw,34px);
-  margin:clamp(48px,6vh,68px) auto 0;
-  max-width:920px;
+  gap:clamp(20px,4vw,48px);
+  margin:clamp(36px,5vh,52px) auto 0;
+  max-width:900px;
 }
-.honoree-card{
-  position:relative;
-  border:1.5px solid var(--line-gold);
-  border-radius:16px;
-  padding:0 22px 24px;
-  background:linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(7,23,57,.72) 100%);
-  backdrop-filter:blur(6px);
+.honoree-item{
   display:flex;
   flex-direction:column;
   align-items:center;
-  overflow:visible;
-  transition:transform .3s,border-color .3s,box-shadow .3s;
+  transition:transform .3s ease;
 }
-.honoree-card:hover{transform:translateY(-4px);border-color:var(--gold-hi);box-shadow:0 20px 44px -18px rgba(242,214,128,.34)}
+.honoree-item:hover{transform:translateY(-4px)}
 
 .portrait-wrap{
   position:relative;
-  width:clamp(190px,22vw,255px);
-  height:clamp(215px,24vw,275px);
-  margin-top:-32px;
+  width:clamp(200px,24vw,270px);
+  height:clamp(220px,26vw,290px);
   margin-bottom:-14px;
   display:flex;
   align-items:flex-end;
@@ -142,19 +180,19 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 }
 .portrait-glow{
   position:absolute;
-  width:110%;
-  height:92%;
+  width:155%;
+  height:122%;
   border-radius:50%;
-  top:14%;
-  background:radial-gradient(circle, rgba(235,176,82,.56) 0%, rgba(196,130,45,.18) 54%, transparent 74%);
+  top:-6%;
   z-index:0;
-  animation:haloPulse 4.5s ease-in-out infinite;
+  filter:blur(18px);
+  animation:haloPulse 4.8s ease-in-out infinite;
 }
-@keyframes haloPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
-.honoree-card:nth-child(2) .portrait-glow{
-  background:radial-gradient(circle, rgba(224,132,92,.52) 0%, rgba(196,115,65,.18) 54%, transparent 74%);
-}
-.portrait{position:relative;z-index:1;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.glow-gold{background:radial-gradient(circle, rgba(248,224,132,.88) 0%, rgba(224,186,88,.48) 38%, rgba(176,142,56,.16) 62%, transparent 78%)}
+.glow-rose{background:radial-gradient(circle, rgba(246,162,152,.86) 0%, rgba(216,120,118,.48) 38%, rgba(168,84,92,.16) 62%, transparent 78%)}
+@keyframes haloPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+
+.portrait{position:relative;z-index:1;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
 
 .role-pill{
   position:relative;z-index:2;
@@ -169,17 +207,17 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
   box-shadow:0 6px 18px rgba(0,0,0,.4);
   margin-bottom:12px;
 }
-.honoree-card h2{font-family:var(--sans);font-size:clamp(15px,1.6vw,18px);font-weight:700;line-height:1.38;color:#fff;margin-bottom:6px}
-.honoree-card .field{font-size:clamp(12.5px,1.2vw,14px);font-style:italic;color:#c7d1e6;line-height:1.45}
+.honoree-item h3{font-family:var(--sans);font-size:clamp(15px,1.6vw,18px);font-weight:700;line-height:1.38;color:#fff;margin-bottom:6px}
+.honoree-item .field{font-size:clamp(12.5px,1.2vw,14px);font-style:italic;color:#c7d1e6;line-height:1.45}
 
 /* Event Info Box */
 .event-box{
-  max-width:920px;
-  margin:28px auto 0;
+  max-width:900px;
+  margin:30px auto 0;
   border:1.5px solid var(--line-gold);
-  border-radius:14px;
+  border-radius:12px;
   padding:20px clamp(20px,4vw,42px);
-  background:rgba(7,23,57,.58);
+  background:rgba(6,28,71,.58);
   backdrop-filter:blur(4px);
   text-align:left;
   display:grid;
@@ -197,14 +235,7 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 .count strong{display:block;font-family:var(--serif);font-size:30px;line-height:1;color:var(--gold-hi);font-variant-numeric:tabular-nums}
 .count span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#d6def0}
 
-/* Personalized Guest Banner */
-.guest-banner{margin:22px auto 0;max-width:560px;padding:14px 22px;border-radius:12px;border:1px solid rgba(242,214,128,.55);background:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
-.guest-banner[hidden]{display:none}
-.guest-banner small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:3px}
-.guest-banner strong{display:block;font-family:var(--serif);font-size:23px;line-height:1.25;color:#fff}
-.guest-banner span{display:block;font-size:13px;color:#cdd6ea;margin-top:3px}
-
-/* Gold Pill Button with subtle shimmer sweep */
+/* Gold Pill Button */
 .btn-gold{
   position:relative;
   overflow:hidden;
@@ -232,18 +263,19 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
   position:absolute;
   top:-30%;left:-60%;
   width:42%;height:160%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
   transform:skewX(-24deg);
-  animation:btnSweep 4.2s ease-in-out infinite;
+  animation:btnSweep 4.4s ease-in-out infinite;
   pointer-events:none;
 }
-@keyframes btnSweep{0%,62%{left:-60%}100%{left:140%}}
+@keyframes btnSweep{0%,64%{left:-60%}100%{left:140%}}
 .btn-gold:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 28px -6px rgba(242,214,128,.75)}
 .btn-gold:disabled{opacity:.6;cursor:wait}
-.ic-mail{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-sm{margin-top:0;padding:11px 28px;font-size:13.5px}
+.ic-mail{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
 /* Animations */
-.cover .up{animation:up .85s cubic-bezier(.2,.8,.2,1) both}
+.up{animation:up .85s cubic-bezier(.2,.8,.2,1) both}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .rv.in{animation:pop .75s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pop{from{opacity:.15;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -252,8 +284,8 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 .wave-divider{display:block;line-height:0;width:100%;overflow:hidden}
 .wave-divider svg{display:block;width:100%;height:clamp(95px,14vw,190px)}
 
-/* ==================== UNDANGAN & ORASI (CREAM FULL-WIDTH) ==================== */
-.cream-section{background:var(--cream);color:var(--text-dark);padding:clamp(42px,6vh,68px) 0 clamp(54px,7vh,80px)}
+/* ==================== UNDANGAN & ORASI (CREAM, CENTERED) ==================== */
+.cream-section{background:var(--cream);color:var(--text-dark);padding:clamp(42px,6vh,68px) 0 clamp(54px,7vh,80px);text-align:center}
 
 .section-heading{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:clamp(28px,4vh,42px);font-size:clamp(15px,1.8vw,19px);font-weight:700;letter-spacing:.32em;width:100%}
 .section-heading::before,.section-heading::after{content:"";height:1.5px;flex:1}
@@ -264,79 +296,158 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 .light-heading::before{background:linear-gradient(90deg,transparent 0%, var(--gold-hi) 100%)}
 .light-heading::after{background:linear-gradient(90deg,var(--gold-hi) 0%, transparent 100%)}
 
-.letter{max-width:920px;margin:0 auto;font-size:clamp(15px,1.4vw,17px);line-height:1.8;color:#232e42}
-.salutation{font-family:var(--serif);font-style:italic;font-size:clamp(28px,4vw,38px);color:var(--navy);margin-bottom:10px}
+.letter{max-width:860px;margin:0 auto;font-size:clamp(15px,1.4vw,17px);line-height:1.8;color:#232e42;text-align:center}
+.salutation{font-family:var(--serif);font-style:italic;font-size:clamp(28px,4vw,38px);color:var(--navy);margin-bottom:8px}
 .greet-to{font-weight:600;color:var(--navy);margin-bottom:12px}
-.letter p+p{margin-top:14px}
 
-.orasi-block{margin-top:clamp(42px,6vh,60px)}
-.ribbon-title{display:flex;justify-content:center;margin-bottom:32px}
+.orasi-block{margin-top:clamp(38px,5vh,54px)}
+.ribbon-title{display:flex;justify-content:center;margin-bottom:20px}
 .ribbon-title span{
-  position:relative;
   display:inline-block;
   text-align:center;
   background:linear-gradient(135deg,var(--navy),var(--navy-2));
   color:#fff;
   font-family:var(--serif);
-  font-size:clamp(20px,2.8vw,28px);
+  font-size:clamp(19px,2.5vw,26px);
   font-weight:700;
   line-height:1.25;
-  padding:15px clamp(32px,5vw,64px);
+  padding:14px clamp(32px,5vw,64px);
   border-radius:999px;
   border:2px solid var(--gold);
-  box-shadow:0 12px 28px -10px rgba(7,23,57,.45), inset 0 0 0 3px rgba(243,216,131,.15);
+  box-shadow:0 12px 28px -10px rgba(6,28,71,.45), inset 0 0 0 3px rgba(243,216,131,.15);
 }
+.ribbon-title small{display:block;font-size:0.86em;font-weight:600;margin-top:2px}
 
-.orations{display:grid;gap:20px;max-width:920px;margin:0 auto}
+.buku-orasi-wrap{margin-bottom:26px}
+
+.orations{display:grid;gap:18px;max-width:900px;margin:0 auto}
 .oration-card{
-  display:grid;
-  grid-template-columns:170px 1fr;
-  align-items:center;
-  gap:24px;
   background:var(--cream-card);
   border:1.5px solid #d7b76e;
-  border-radius:12px;
-  padding:24px 28px;
-  box-shadow:0 10px 26px -16px rgba(7,23,57,.22);
+  border-radius:10px;
+  padding:24px clamp(20px,4vw,42px);
+  text-align:center;
+  box-shadow:0 10px 26px -16px rgba(6,28,71,.2);
   transition:transform .28s,box-shadow .28s;
 }
-.oration-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(7,23,57,.3)}
-.orasi-badge{
-  background:linear-gradient(135deg,#c9962c,#f3d883);
-  color:#fff;
-  text-shadow:0 1px 4px rgba(90,60,10,.45);
-  font-family:var(--serif);
-  font-weight:700;
-  font-size:21px;
-  letter-spacing:.08em;
-  text-align:center;
-  padding:14px 12px;
-  border-radius:9px;
+.oration-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(6,28,71,.28)}
+.oration-card h3{font-family:var(--serif);font-size:clamp(16px,1.7vw,20px);font-weight:700;line-height:1.5;color:var(--navy);margin-bottom:10px}
+.oration-card .who{font-size:14px;font-weight:600;color:#4a566e}
+
+/* ==================== SUSUNAN ACARA (HORIZONTAL CARD GRID) ==================== */
+.navy-section{background:var(--navy);padding:clamp(54px,7vh,84px) 0;position:relative;overflow:hidden}
+.acara-section{
+  padding-bottom:clamp(76px,9vh,118px);
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 45%, rgba(243,216,131,.09) 0%, transparent 72%),
+    var(--navy);
 }
-.orasi-body h3{font-family:var(--sans);font-size:clamp(15px,1.5vw,17.5px);font-weight:700;line-height:1.55;color:var(--navy);margin-bottom:8px}
-.orasi-body .who{font-size:14px;font-weight:600;color:#4a566e}
+.rundown-timeline{
+  list-style:none;
+  margin:26px auto 0;
+  padding:0;
+  max-width:1080px;
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px;
+}
+.tl-item{position:relative;display:flex}
+.tl-node{display:none}
 
-/* ==================== SUSUNAN ACARA (NAVY FULL-SCREEN) ==================== */
-.navy-section{background:var(--navy);padding:clamp(48px,6vh,72px) 0;position:relative;overflow:hidden}
-.acara-section{padding-bottom:clamp(64px,8vh,96px)}
-.rundown-layout{position:relative;max-width:920px;margin:0 auto;z-index:2}
-.rundown{list-style:none;margin:14px 0 0;padding:0;position:relative;z-index:2;max-width:620px}
-.rundown::before,.rundown .fill{content:"";position:absolute;left:5px;top:8px;width:2px;border-radius:2px}
-.rundown::before{bottom:10px;background:rgba(255,255,255,.45)}
-.rundown .fill{background:linear-gradient(var(--gold-hi),var(--gold));height:0;z-index:1}
-.rundown li{position:relative;padding:0 0 28px 34px}
-.rundown li:last-child{padding-bottom:0}
-.rundown li.dot::after{content:"";position:absolute;left:1px;top:6px;width:10px;height:10px;border-radius:50%;background:#ffffff;border:2px solid #ffffff;z-index:2;transition:all .35s}
-.rundown li.on::after{background:var(--gold-hi);border-color:var(--gold-hi);box-shadow:0 0 0 5px rgba(243,216,131,.28)}
-.rundown time{display:block;font-weight:700;font-size:clamp(15.5px,1.5vw,18px);color:#fff;font-variant-numeric:tabular-nums;margin-bottom:3px}
-.rundown .t{font-size:clamp(14px,1.3vw,15.5px);color:#d6dff2}
-.rundown li.key time{color:var(--gold-hi)}
+/* Horizontal Glass Card */
+.tl-card{
+  position:relative;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:14px;
+  text-align:left;
+  background:linear-gradient(155deg, rgba(255,255,255,.07) 0%, rgba(10,38,94,.58) 100%);
+  border:1px solid rgba(218,176,82,.4);
+  border-radius:14px;
+  padding:22px 22px 24px;
+  overflow:hidden;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 14px 32px -20px rgba(0,0,0,.65);
+  transition:transform .28s ease, border-color .28s ease, box-shadow .28s ease, background .28s ease;
+}
+.tl-card::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg, rgba(201,150,44,.4), var(--gold-hi), rgba(201,150,44,.4));
+  opacity:.75;
+}
+.tl-card:hover{
+  transform:translateY(-5px);
+  border-color:var(--gold-hi);
+  background:linear-gradient(155deg, rgba(255,255,255,.11) 0%, rgba(16,52,120,.72) 100%);
+  box-shadow:0 22px 42px -18px rgba(243,216,131,.32);
+}
+.tl-item.key .tl-card{
+  border-color:rgba(243,216,131,.82);
+  background:linear-gradient(155deg, rgba(243,216,131,.16) 0%, rgba(10,38,94,.76) 100%);
+  box-shadow:0 18px 40px -18px rgba(243,216,131,.38);
+}
+.tl-item.key .tl-card::before{
+  height:4px;
+  opacity:1;
+}
+.tl-top{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tl-step{
+  font-family:var(--serif);
+  font-size:13px;
+  font-weight:700;
+  color:var(--gold-soft);
+  opacity:.8;
+  letter-spacing:.08em;
+}
+.tl-card time{
+  display:inline-block;
+  font-weight:700;
+  font-size:13.5px;
+  letter-spacing:.04em;
+  color:var(--gold-hi);
+  background:rgba(243,216,131,.12);
+  border:1px solid rgba(243,216,131,.4);
+  padding:4px 12px;
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+.tl-badge{
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#13100a;
+  background:linear-gradient(135deg,#c9962c,#f6df8f);
+  padding:3px 9px;
+  border-radius:999px;
+  margin-left:auto;
+}
+.tl-card .t{
+  font-family:var(--serif);
+  font-size:clamp(17px,1.6vw,20px);
+  font-weight:600;
+  color:#fff;
+  line-height:1.38;
+}
+.tl-item.key .tl-card .t{color:#fff7d6}
 
-/* Gold Building flush to right edge of viewport */
-.building-art{position:absolute;right:0;bottom:0;width:clamp(460px,68vw,1020px);opacity:1;pointer-events:none;z-index:1}
-.building-art img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+.building-art{position:absolute;right:0;bottom:0;width:clamp(340px,46vw,640px);opacity:.62;pointer-events:none;z-index:1;filter:drop-shadow(0 0 28px rgba(243,216,131,.18))}
+.building-art img{width:100%;height:auto;display:block}
 
-/* ==================== RSVP CARD (NAVY FULL-SCREEN) ==================== */
+/* ==================== RSVP CARD (NAVY) ==================== */
 .rsvp-section{padding:clamp(56px,7vh,84px) 0 clamp(54px,7vh,76px);position:relative;overflow:hidden}
 .rsvp-flare{position:absolute;width:clamp(160px,22vw,320px);height:clamp(160px,22vw,320px);border-radius:50%;pointer-events:none;z-index:1;filter:blur(2px)}
 .rsvp-flare-left{left:-80px;top:14%;background:radial-gradient(circle, rgba(243,216,131,.38) 0%, rgba(201,150,44,.14) 40%, transparent 72%)}
@@ -344,12 +455,12 @@ nav a.cta{background:linear-gradient(135deg,var(--gold),var(--gold-hi));color:#1
 
 .rsvp-card{
   position:relative;
-  max-width:920px;
+  max-width:900px;
   margin:0 auto;
   border:1.5px solid var(--line-gold);
   border-radius:16px;
-  padding:clamp(46px,6vh,60px) clamp(22px,4.5vw,52px) clamp(32px,4vh,44px);
-  background:linear-gradient(178deg, rgba(13,34,82,.78) 0%, rgba(7,23,57,.95) 100%);
+  padding:clamp(46px,6vh,60px) clamp(22px,4.5vw,52px) clamp(34px,5vh,46px);
+  background:linear-gradient(178deg, rgba(10,38,94,.78) 0%, rgba(6,28,71,.96) 100%);
   box-shadow:0 28px 64px -24px rgba(0,0,0,.65);
 }
 .rsvp-pill{
@@ -387,10 +498,10 @@ input[type=text],textarea{
 }
 input[type=text]:focus,textarea:focus{outline:none;border-color:var(--gold-hi);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(243,216,131,.2)}
 input::placeholder,textarea::placeholder{color:#8e9bb8;font-size:13.5px}
-textarea{resize:vertical;min-height:108px}
+textarea{resize:vertical;min-height:112px}
 
-/* Radio buttons matching solid white circles in desain_undangan.png */
-.radio-row{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:4px}
+/* 3-option Radio Row */
+.radio-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 24px;margin-top:6px}
 .radio-item{display:inline-flex;align-items:center;gap:11px;cursor:pointer;font-size:14.5px;color:#eef2fb;font-weight:500 !important;margin:0 !important}
 .radio-item input{position:absolute;opacity:0;pointer-events:none}
 .radio-dot{width:20px;height:20px;border-radius:50%;border:2px solid #ffffff;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
@@ -398,12 +509,12 @@ textarea{resize:vertical;min-height:108px}
 .radio-item input:checked + .radio-dot{background:#ffffff;border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(243,216,131,.28)}
 .radio-item input:checked + .radio-dot::after{background:var(--navy);transform:scale(1)}
 
-.status{font-size:14px;min-height:20px}
+.status{font-size:14px;min-height:20px;text-align:center}
 .status.err{color:#ffb59a}
 
-.submit-row{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:6px}
+.submit-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
 .btn-submit{margin-top:0}
-.alt{font-size:13px;color:#c7d1e6;text-align:right}
+.alt{font-size:13px;color:#c7d1e6;text-align:center}
 .alt a{color:var(--gold-hi);text-decoration:underline}
 
 .strict-notice{border:1px solid var(--line-gold);border-radius:12px;padding:28px 22px;background:rgba(255,255,255,.05);text-align:center;margin:12px 0 20px}
@@ -411,7 +522,6 @@ textarea{resize:vertical;min-height:108px}
 .strict-notice h3{font-family:var(--serif);font-size:25px;color:var(--gold-hi);margin-bottom:8px}
 .strict-notice p{font-size:14.5px;color:#dce3f2}
 .strict-notice code{background:rgba(255,255,255,.12);padding:2px 6px;border-radius:4px}
-.strict-notice .alt{text-align:center}
 
 .done{display:none;border:1px solid rgba(141,224,176,.5);border-radius:12px;padding:28px 22px;margin:14px 0;background:rgba(141,224,176,.08);text-align:center}
 .done.show{animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
@@ -425,7 +535,17 @@ textarea{resize:vertical;min-height:108px}
 .done p{font-size:15px;color:#dbe4f5}
 .linkbtn{background:none;border:0;color:var(--gold-hi);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
 
-.rsvp-closing{text-align:center;font-family:var(--serif);font-style:italic;font-size:18px;color:#e5ebf7;margin-top:32px}
+/* Google Maps & Twibbon Block */
+.extras-block{
+  margin-top:28px;
+  padding-top:26px;
+  border-top:1px solid rgba(218,176,82,.3);
+  display:grid;
+  gap:24px;
+  text-align:center;
+}
+.extra-item{display:flex;flex-direction:column;align-items:center;gap:10px}
+.extra-desc{font-size:13.5px;color:#dce4f5;line-height:1.55;max-width:46ch}
 
 /* ==================== FOOTER (FULL-WIDTH EDGE-TO-EDGE) ==================== */
 .site-footer{
@@ -463,15 +583,16 @@ textarea{resize:vertical;min-height:108px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 
 /* ==================== RESPONSIVE ==================== */
+@media (max-width:960px){
+  .rundown-timeline{grid-template-columns:repeat(2, 1fr)}
+}
 @media (max-width:700px){
-  .honorees{grid-template-columns:1fr;max-width:380px;margin-top:46px;gap:48px}
+  .honorees{grid-template-columns:1fr;max-width:360px;gap:34px}
   .event-row{grid-template-columns:116px 12px 1fr;font-size:13.5px}
-  .oration-card{grid-template-columns:1fr;gap:14px;padding:20px}
-  .orasi-badge{width:fit-content;padding:9px 20px;font-size:17px}
   .rsvp-card{padding:44px 20px 28px}
-  .submit-row{align-items:stretch}
-  .alt{text-align:center}
-  .building-art{position:static;margin:12px -18px -40px auto;width:480px;max-width:110%}
+  .radio-row{flex-direction:column;align-items:flex-start;gap:12px}
+  .rundown-timeline{grid-template-columns:1fr;gap:14px}
+  .building-art{width:320px;opacity:.32}
   .campus-photo{margin-bottom:-14px}
   .contact-pill{border-radius:16px;padding:12px 16px;gap:8px 16px;font-size:12px}
 }

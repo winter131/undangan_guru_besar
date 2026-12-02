@@ -46,6 +46,7 @@ p{margin:0}
 .stat-card small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .stat-card strong{display:block;font-family:var(--display);font-size:34px;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
 .stat-ok strong{color:var(--ok)}
+.stat-info strong{color:#1d4ed8}
 .stat-gold strong{color:var(--brass)}
 .stat-warn strong{color:var(--warn)}
 .stat-muted strong{color:var(--wait)}
@@ -101,7 +102,8 @@ tbody tr:hover{background:#fafbfd}
 .token-code{display:inline-block;margin-top:4px;font-family:ui-monospace,Consolas,monospace;font-size:11px;background:var(--paper);color:var(--ink-2);padding:2px 7px;border-radius:4px;border:1px solid var(--line)}
 
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
-.badge.hadir{background:var(--ok-bg);color:var(--ok)}
+.badge.hadir,.badge.hadir_luring{background:var(--ok-bg);color:var(--ok)}
+.badge.hadir_daring{background:#e6f0ff;color:#1d4ed8}
 .badge.tidak{background:var(--warn-bg);color:var(--warn)}
 .badge.belum{background:var(--wait-bg);color:var(--wait)}
 .confirm-time{display:block;font-size:11px;color:var(--muted);margin-top:3px}

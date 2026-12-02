@@ -35,15 +35,15 @@
         <strong id="stTotal">0</strong>
       </div>
       <div class="stat-card stat-ok">
-        <small>Konfirmasi Hadir</small>
-        <strong id="stHadir">0</strong>
+        <small>Hadir Luring</small>
+        <strong id="stLuring">0</strong>
       </div>
-      <div class="stat-card stat-gold">
-        <small>Total Kursi</small>
-        <strong id="stKursi">0</strong>
+      <div class="stat-card stat-info">
+        <small>Hadir Daring</small>
+        <strong id="stDaring">0</strong>
       </div>
       <div class="stat-card stat-warn">
-        <small>Berhalangan</small>
+        <small>Tidak Hadir</small>
         <strong id="stTidak">0</strong>
       </div>
       <div class="stat-card stat-muted">
@@ -113,8 +113,9 @@
           <div class="filters" role="group" aria-label="Filter status">
             <button type="button" class="chip active" data-filter="all">Semua</button>
             <button type="button" class="chip" data-filter="belum">Belum</button>
-            <button type="button" class="chip" data-filter="hadir">Hadir</button>
-            <button type="button" class="chip" data-filter="tidak">Berhalangan</button>
+            <button type="button" class="chip" data-filter="hadir_luring">Luring</button>
+            <button type="button" class="chip" data-filter="hadir_daring">Daring</button>
+            <button type="button" class="chip" data-filter="tidak">Tidak Hadir</button>
           </div>
           <button type="button" class="btn-secondary" id="exportCsv">Export CSV</button>
           <button type="button" class="btn-secondary" id="refreshBtn">Refresh</button>
@@ -165,23 +166,14 @@
             <input type="text" id="edWa" placeholder="62812...">
           </div>
         </div>
-        <div class="grid-2">
-          <div>
-            <label for="edStatus">Status Kehadiran</label>
-            <select id="edStatus">
-              <option value="belum">Belum Konfirmasi</option>
-              <option value="hadir">Hadir</option>
-              <option value="tidak">Berhalangan</option>
-            </select>
-          </div>
-          <div>
-            <label for="edJumlah">Jumlah Kursi</label>
-            <input type="number" id="edJumlah" min="0" max="10" value="1">
-          </div>
-        </div>
         <div>
-          <label for="edAlasan">Alasan Berhalangan (jika tidak hadir)</label>
-          <input type="text" id="edAlasan" placeholder="-">
+          <label for="edStatus">Status Kehadiran</label>
+          <select id="edStatus">
+            <option value="belum">Belum Konfirmasi</option>
+            <option value="hadir_luring">Hadir Luring</option>
+            <option value="hadir_daring">Hadir Daring</option>
+            <option value="tidak">Tidak Hadir</option>
+          </select>
         </div>
         <div>
           <label for="edUcapan">Ucapan &amp; Doa</label>

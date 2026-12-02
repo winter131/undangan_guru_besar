@@ -1,5 +1,5 @@
 -- Jalankan pada database: db_undangan_guru_besar
--- (server.js juga otomatis membuat tabel ini jika belum ada)
+-- (server.js juga otomatis membuat & memigrasi tabel ini jika sudah ada)
 
 CREATE DATABASE IF NOT EXISTS db_undangan_guru_besar
   CHARACTER SET utf8mb4
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS tamu (
   nama VARCHAR(150) NOT NULL,
   instansi VARCHAR(200) DEFAULT NULL,
   no_wa VARCHAR(30) DEFAULT NULL,
-  status ENUM('belum', 'hadir', 'tidak') NOT NULL DEFAULT 'belum',
+  status ENUM('belum', 'hadir_luring', 'hadir_daring', 'tidak', 'hadir') NOT NULL DEFAULT 'belum',
   jumlah TINYINT UNSIGNED NOT NULL DEFAULT 1,
   alasan VARCHAR(300) DEFAULT NULL,
   ucapan TEXT DEFAULT NULL,
