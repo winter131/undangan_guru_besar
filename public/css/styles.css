@@ -553,6 +553,7 @@ textarea{resize:vertical;min-height:112px}
 .radio-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold-hi);transform:scale(0);transition:transform .2s}
 .radio-item input:checked + .radio-dot{background:#ffffff;border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(243,216,131,.28)}
 .radio-item input:checked + .radio-dot::after{background:var(--navy);transform:scale(1)}
+.rsvp-note{margin-top:8px;font-size:12.5px;font-style:italic;color:var(--gold-hi);opacity:.9;text-align:center}
 
 .status{font-size:14px;min-height:20px;text-align:center}
 .status.err{color:#ffb59a}

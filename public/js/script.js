@@ -225,7 +225,7 @@
       ubahBtn.disabled = true;
       ubahBtn.style.display = 'none';
     }
-    ['nama', 'instansi', 'stLuring', 'stDaring', 'stTidak', 'jml1', 'jml2', 'ucapan'].forEach(function (id) {
+    ['nama', 'instansi', 'stLuring', 'stDaring', 'stTidak', 'ucapan'].forEach(function (id) {
       if ($(id)) $(id).disabled = true;
     });
     setStatus('Batas waktu konfirmasi kehadiran (Senin, 7 Desember 2026) telah berakhir. Silakan hubungi panitia (Hanifah) via WhatsApp.', 'err');
@@ -244,43 +244,31 @@
     return 'Tidak Hadir';
   }
 
-  function getJumlah() {
-    return $('jml2') && $('jml2').checked ? 2 : 1;
-  }
-
   function val() {
     var st = getSelectedStatus();
     return {
       nama: $('nama').value.trim(),
       instansi: $('instansi').value.trim(),
       status: st,
-      jumlah: st === 'hadir_luring' ? getJumlah() : (st === 'hadir_daring' ? 1 : 0),
+      jumlah: (st === 'hadir_luring' || st === 'hadir_daring') ? 1 : 0,
       ucapan: $('ucapan').value.trim()
     };
   }
   function setStatus(msg, cls) { statusEl.textContent = msg; statusEl.className = 'status ' + (cls || ''); }
 
-  function syncJumlah() {
-    var wrap = $('jumlahWrap');
-    if (wrap) wrap.style.display = getSelectedStatus() === 'hadir_luring' ? 'block' : 'none';
-    syncWa();
-  }
-
   function syncWa() {
     var v = val();
-    var stText = statusLabel(v.status) + (v.status === 'hadir_luring' ? ' (' + v.jumlah + ' orang)' : '');
     var t = 'Konfirmasi Kehadiran Sidang Terbuka Senat Pengukuhan Guru Besar UIB\n'
       + 'Nama: ' + (v.nama || '-') + '\n'
       + 'Jabatan/Instansi: ' + (v.instansi || '-') + '\n'
-      + 'Status: ' + stText
+      + 'Status: ' + statusLabel(v.status)
       + '\nUcapan: ' + (v.ucapan || '(sesuaikan isi teks disini)');
     $('waLink').href = 'https://wa.me/6281365739973?text=' + encodeURIComponent(t);
   }
 
-  ['stLuring', 'stDaring', 'stTidak'].forEach(function (i) { if ($(i)) $(i).addEventListener('change', syncJumlah); });
-  ['jml1', 'jml2'].forEach(function (i) { if ($(i)) $(i).addEventListener('change', syncWa); });
+  ['stLuring', 'stDaring', 'stTidak'].forEach(function (i) { if ($(i)) $(i).addEventListener('change', syncWa); });
   ['nama', 'instansi', 'ucapan'].forEach(function (i) { if ($(i)) $(i).addEventListener('input', syncWa); });
-  syncJumlah();
+  syncWa();
 
   function showStrictBlock(title, text) {
     form.style.display = 'none';
@@ -301,9 +289,8 @@
       : isAttend
         ? 'Terima kasih, kehadiran luring Anda tercatat'
         : 'Terima kasih, konfirmasi Anda tercatat';
-    var jumlahNote = (v.status === 'hadir_luring' || v.status === 'hadir') ? (' (' + (v.jumlah || 1) + ' orang)') : '';
     $('doneText').textContent = isAttend
-      ? (v.nama + ' · ' + statusLabel(v.status) + jumlahNote + '. Sampai jumpa di acara.')
+      ? (v.nama + ' · ' + statusLabel(v.status) + '. Sampai jumpa di acara.')
       : (v.nama + '. Kami memahami dan menghargai kabar dari Anda.');
     if (celebrate && isAttend) confetti(false);
   }
@@ -388,10 +375,8 @@
         $('stDaring').checked = true;
       } else {
         $('stLuring').checked = true;
-        if (Number(guest.jumlah) >= 2 && $('jml2')) { $('jml2').checked = true; }
-        else if ($('jml1')) { $('jml1').checked = true; }
       }
-      syncJumlah();
+      syncWa();
 
       if (guest.status === 'hadir_luring' || guest.status === 'hadir_daring' || guest.status === 'hadir' || guest.status === 'tidak') {
         showDone(guest, false);
