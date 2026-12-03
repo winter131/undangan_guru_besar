@@ -30,7 +30,7 @@
       `2. *Prof. Dr. Wisnu Yuwono, S.E., M.M., CRM., MCE.* \u2013 Guru Besar bidang Inovasi Bisnis dan Pemberdayaan UMKM.\n\n` +
       `Adapun kegiatan tersebut akan diselenggarakan pada:\n` +
       `\u{1F5D3}\uFE0F *Hari/Tanggal:* Jumat, 11 Desember 2026\n` +
-      `\u23F0 *Waktu:* 08.00 WIB s.d. selesai\n` +
+      `\u23F0 *Waktu:* 08.00 s.d. 11.00 WIB\n` +
       `\u{1F4CD} *Tempat:* Aula Lantai 1, Gedung FK UIB, Batam\n\n` +
       `Untuk informasi lebih lanjut mengenai undangan lengkap dan susunan acara, serta konfirmasi kehadiran, Bapak/Ibu dapat mengakses tautan berikut:\n\n` +
       `\u{1F517} ${link}\n\n` +
@@ -147,7 +147,7 @@
       .map((g, idx) => {
         const badgeLabel =
           g.status === 'hadir_luring' || g.status === 'hadir'
-            ? 'Hadir Luring'
+            ? `Hadir Luring · ${g.jumlah || 1} org`
             : g.status === 'hadir_daring'
               ? 'Hadir Daring'
               : g.status === 'tidak'

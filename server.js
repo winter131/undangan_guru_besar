@@ -230,7 +230,7 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
     return res.status(404).json({ error: 'Token undangan tidak valid.' });
   }
 
-  const { nama, instansi, status, ucapan } = req.body || {};
+  const { nama, instansi, status, jumlah, ucapan } = req.body || {};
   const allowedStatuses = ['hadir_luring', 'hadir_daring', 'tidak'];
   if (!allowedStatuses.includes(status)) {
     return res.status(400).json({ error: 'Pilih status kehadiran: Hadir Luring, Hadir Daring, atau Tidak Hadir.' });
@@ -243,7 +243,9 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
 
   const cleanInstansi = typeof instansi === 'string' && instansi.trim() ? instansi.trim().slice(0, 200) : null;
   const cleanUcapan = typeof ucapan === 'string' && ucapan.trim() ? ucapan.trim().slice(0, 1000) : null;
-  const parsedJumlah = status === 'tidak' ? 0 : 1;
+  const parsedJumlah = status === 'hadir_luring'
+    ? Math.min(5, Math.max(1, parseInt(jumlah, 10) || 1))
+    : (status === 'hadir_daring' ? 1 : 0);
 
   try {
     const [existing] = await pool.query(`SELECT id FROM \`${TABLE_NAME}\` WHERE token = ? LIMIT 1`, [token]);

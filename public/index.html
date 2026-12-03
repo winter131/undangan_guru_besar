@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=17">
 </head>
 
 <body class="locked">
@@ -223,39 +223,38 @@
               <div class="portrait-glow glow-rose" aria-hidden="true"></div>
               <img class="portrait" src="img/prof%20rina.png" alt="Prof. Rina Shahriyani Shahrullah, S.H., MCL, Ph.D">
             </div>
-            <span class="role-pill">GURU BESAR I</span>
+            <span class="role-pill">GURU BESAR HUKUM BISNIS INTERNASIONAL</span>
             <h3>Prof. Rina Shahriyani Shahrullah,<br>S.H., MCL, Ph.D</h3>
-            <p class="field">Kepakaran Hukum Bisnis<br>Internasional</p>
           </article>
           <article class="honoree-item">
             <div class="portrait-wrap">
               <div class="portrait-glow glow-gold" aria-hidden="true"></div>
               <img class="portrait" src="img/prof%20wisnu.png" alt="Prof. Dr. Wisnu Yuwono, SE., MM., CRM., MCE.">
             </div>
-            <span class="role-pill">GURU BESAR II</span>
+            <span class="role-pill">GURU BESAR INOVASI BISNIS &amp; PEMBERDAYAAN UMKM</span>
             <h3>Prof. Dr. Wisnu Yuwono,<br>SE., MM., CRM., MCE.</h3>
-            <p class="field">Ranting Ilmu Inovasi Bisnis &amp;<br>Pemberdayaan UMKM</p>
           </article>
 
 
         </div>
 
-        <!-- Event Schedule Box -->
+        <!-- Event Schedule Box (tanpa label Hari/Pukul/Tempat + tombol Google Maps) -->
         <div class="event-box rv">
-          <div class="event-row">
-            <span class="ev-label">Hari, Tanggal</span>
-            <span class="ev-sep">:</span>
-            <span class="ev-val">Jumat, 11 Desember 2026</span>
-          </div>
-          <div class="event-row">
-            <span class="ev-label">Pukul</span>
-            <span class="ev-sep">:</span>
-            <span class="ev-val">08:00 WIB - selesai</span>
-          </div>
-          <div class="event-row">
-            <span class="ev-label">Tempat</span>
-            <span class="ev-sep">:</span>
-            <span class="ev-val">Aula Lantai 1 Gedung FK UIB, Batam</span>
+          <div class="ev-date">Jumat, 11 Desember 2026</div>
+          <div class="ev-time">08:00 &ndash; 11:00 WIB</div>
+          <div class="ev-place">Aula Lantai 1 Gedung FK UIB, Batam</div>
+          <p class="ev-address">Baloi-Sei Ladi, Jl. Gajah Mada, Tiban Indah, Kec. Sekupang, Kota Batam, Kepulauan Riau
+            29426</p>
+          <div class="ev-map-wrap">
+            <a class="btn-gold btn-sm"
+              href="https://maps.google.com/?q=Universitas+Internasional+Batam,+Baloi-Sei+Ladi,+Jl.+Gajah+Mada,+Tiban+Indah,+Sekupang,+Batam"
+              target="_blank" rel="noopener">
+              <svg class="ic-mail" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              GOOGLE MAPS
+            </a>
           </div>
         </div>
 
@@ -303,14 +302,15 @@
       <section class="cream-section" id="salam">
         <div class="wrap">
           <div class="section-heading navy-heading rv">
-            <span>U N D A N G A N</span>
+            <span>UNDANGAN</span>
           </div>
 
           <div class="letter rv">
             <h2 class="salutation">Dengan hormat,</h2>
             <p id="greetTo" class="greet-to">Kepada Yth. Bapak/Ibu/Saudara/i,</p>
             <p>Dengan memanjatkan puji syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam SIDANG TERBUKA
-              SENAT Pengukuhan Guru Besar Universitas Internasional Batam. Kehadiran dan doa Anda akan menjadi
+              SENAT Pengukuhan Guru Besar Universitas Internasional Batam. Kehadiran dan doa Bapak/Ibu/Saudara/i akan
+              menjadi
               kehormatan bagi kami.</p>
           </div>
 
@@ -319,31 +319,23 @@
               <span>DUA ORASI, SATU ARAH<br><small>Riset yang Berdampak</small></span>
             </div>
 
-            <div class="buku-orasi-wrap rv">
-              <a href="#orasi" id="btnBukuOrasi" class="btn-gold btn-sm" target="_blank" rel="noopener">
-                <svg class="ic-mail" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                </svg>
-                BUKU ORASI
-              </a>
-            </div>
-
             <div class="orations">
-
-              <article class="oration-card rv">
-                <h3>Konkritisasi Penelitian Bermakna dan Berdampak Melalui Pendekatan Hukum Bisnis Internasional dan Hak
+              <a class="oration-card oration-red rv" id="linkOrasiRina" href="https://orasi-prof-rina.vercel.app/"
+                target="_blank" rel="noopener">
+                <h3>Konkritisasi Penelitian Bermakna dan Berdampak Melalui Pendekatan Hukum Bisnis Internasional dan
+                  Hak
                   Asasi Manusia</h3>
                 <p class="who">&mdash; Prof. Rina Shahriyani Shahrullah, S.H., MCL, Ph.D &mdash;</p>
-              </article>
+                <span class="orasi-cta">Buka Naskah Orasi &rarr;</span>
+              </a>
 
-              <article class="oration-card rv">
+              <a class="oration-card oration-gold rv" id="linkOrasiWisnu" href="https://orasi-prof-wisnu.vercel.app"
+                target="_blank" rel="noopener">
                 <h3>Pengembangan Inovasi Bisnis Modern Berkelanjutan di Era Smart Region Melalui Pendekatan Octahelix
                   dalam Ekosistem Inovasi Global</h3>
                 <p class="who">&mdash; Prof. Dr. Wisnu Yuwono, SE., MM., CRM., MCE. &mdash;</p>
-              </article>
-
-
+                <span class="orasi-cta">Buka Naskah Orasi &rarr;</span>
+              </a>
             </div>
           </div>
         </div>
@@ -381,51 +373,43 @@
       <section class="navy-section acara-section" id="acara">
         <div class="wrap">
           <div class="section-heading light-heading rv">
-            <span>S U S U N A N &nbsp; A C A R A</span>
+            <span>SUSUNAN ACARA</span>
           </div>
 
           <ol class="rundown-timeline" id="rundown">
             <li class="tl-item rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">01</span><time>08:00 &ndash; 08:25</time></div>
+                <time>08:00 &ndash; 08:25</time>
                 <div class="t">Registrasi Tamu Undangan</div>
               </div>
             </li>
             <li class="tl-item rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">02</span><time>08:35 &ndash; 08:55</time></div>
+                <time>08:35 &ndash; 08:55</time>
                 <div class="t">Pembukaan dan Prosesi Senat</div>
               </div>
             </li>
             <li class="tl-item key rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">03</span><time>08:55 &ndash; 09:00</time><span
-                    class="tl-badge">ACARA INTI</span></div>
+                <time>08:55 &ndash; 09:00</time>
                 <div class="t">Sidang Terbuka dan Pengukuhan Guru Besar</div>
               </div>
             </li>
             <li class="tl-item key rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">04</span><time>09:00 &ndash; 09:40</time><span
-                    class="tl-badge">ACARA INTI</span></div>
+                <time>09:00 &ndash; 09:40</time>
                 <div class="t">Orasi Ilmiah Guru Besar</div>
               </div>
             </li>
             <li class="tl-item rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">05</span><time>09:40 &ndash; 10:35</time></div>
+                <time>09:40 &ndash; 10:35</time>
                 <div class="t">Penutupan Sidang dan Sambutan</div>
               </div>
             </li>
             <li class="tl-item rv">
-              <span class="tl-node" aria-hidden="true"></span>
               <div class="tl-card">
-                <div class="tl-top"><span class="tl-step">06</span><time>10:35 &ndash; 11:00</time></div>
+                <time>10:35 &ndash; 11:00</time>
                 <div class="t">Ucapan Selamat dan Ramah Tamah</div>
               </div>
             </li>
@@ -447,8 +431,7 @@
             <div class="rsvp-pill">KONFIRMASI KEHADIRAN</div>
 
             <div class="rsvp-head">
-              <h2>Kami menanti kehadiran Anda</h2>
-              <p class="rsvp-lead">Mohon konfirmasi paling lambat <u>Senin, 7 Desember 2026.</u></p>
+              <p class="rsvp-lead">Mohon konfirmasi paling lambat<br><u>Senin, 7 Desember 2026.</u></p>
             </div>
 
             <!-- Strict Token Notice (shown when no valid ?to=<token>) -->
@@ -461,17 +444,8 @@
             </div>
 
             <form id="rsvpForm" novalidate>
-              <div class="field-group">
-                <label for="nama">Nama lengkap dan gelar</label>
-                <input type="text" id="nama" autocomplete="name"
-                  placeholder="Contoh: Prof. Dr. Nabila Aliyah Mazaya, S.M., M.T.">
-              </div>
-
-              <div class="field-group">
-                <label for="instansi">Jabatan dan instansi</label>
-                <input type="text" id="instansi" autocomplete="organization"
-                  placeholder="Contoh: Dekan Magister Manajemen, Universitas Internasional Batam">
-              </div>
+              <input type="hidden" id="nama">
+              <input type="hidden" id="instansi">
 
               <div class="field-group">
                 <span class="legend" id="lgStatus">Apakah Anda dapat hadir?</span>
@@ -494,20 +468,36 @@
                 </div>
               </div>
 
+              <div class="field-group" id="jumlahWrap">
+                <span class="legend" id="lgJumlah">Jumlah tamu yang akan hadir (Luring):</span>
+                <div class="radio-row radio-compact" role="radiogroup" aria-labelledby="lgJumlah">
+                  <label class="radio-item">
+                    <input type="radio" name="jumlah" id="jml1" value="1" checked>
+                    <span class="radio-dot"></span>
+                    <span>1 Orang</span>
+                  </label>
+                  <label class="radio-item">
+                    <input type="radio" name="jumlah" id="jml2" value="2">
+                    <span class="radio-dot"></span>
+                    <span>2 Orang</span>
+                  </label>
+                </div>
+              </div>
+
               <div class="field-group">
-                <label for="ucapan">Ucapan dan doa kepada para Guru Besar (opsional)</label>
+                <label for="ucapan">Ucapan dan doa untuk para Guru Besar (opsional)</label>
                 <textarea id="ucapan" rows="4" placeholder="Tuliskan jawabanmu disini"></textarea>
               </div>
 
               <p class="status" id="status" role="status" aria-live="polite"></p>
 
               <div class="submit-row submit-center">
-                <button class="btn-gold btn-submit" type="submit" id="kirim">
+                <button class="btn-confirm btn-submit" type="submit" id="kirim">
                   <svg class="ic-mail" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="M22 6l-10 7L2 6" />
+                    <path d="M22 2L11 13" />
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" />
                   </svg>
-                  KONFIRMASI KEHADIRAN
+                  KIRIM KONFIRMASI
                 </button>
                 <p class="alt" id="alt">Tidak bisa mengirim di sini? <a id="waLink" href="https://wa.me/6281365739973"
                     rel="noopener">Kirim lewat Whatsapp Panitia (Hanifah).</a></p>
@@ -525,24 +515,11 @@
               <button class="linkbtn" type="button" id="ubah">Ubah konfirmasi</button>
             </div>
 
-            <!-- Google Maps & Twibbon Block (matching undanan layout.jpg) -->
+            <!-- Twibbon Block -->
             <div class="extras-block">
               <div class="extra-item">
-                <a class="btn-gold btn-sm"
-                  href="https://maps.google.com/?q=Universitas+Internasional+Batam,+Baloi-Sei+Ladi,+Jl.+Gajah+Mada,+Tiban+Indah,+Sekupang,+Batam"
-                  target="_blank" rel="noopener">
-                  <svg class="ic-mail" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  GOOGLE MAPS
-                </a>
-                <p class="extra-desc">Baloi-Sei Ladi, Jl. Gajah Mada, Tiban Indah, Kec. Sekupang, Kota Batam, Kepulauan
-                  Riau 29426</p>
-              </div>
-
-              <div class="extra-item">
-                <a class="btn-gold btn-sm" id="btnTwibbon" href="#rsvp" target="_blank" rel="noopener">
+                <a class="btn-gold btn-sm" id="btnTwibbon" href="https://linktr.ee/UIB2026" target="_blank"
+                  rel="noopener">
                   <svg class="ic-mail" viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="2" y="2" width="20" height="20" rx="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -618,7 +595,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="js/script.js?v=3"></script>
+  <script src="js/script.js?v=9"></script>
 </body>
 
 </html>
