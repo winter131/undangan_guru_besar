@@ -6,7 +6,7 @@
   var EVENT_ISO = "2026-12-11T08:00:00+07:00";
   var RSVP_DEADLINE_ISO = "2026-12-07T23:59:59+07:00"; /* Setelah 7 Des 2026 tombol konfirmasi ditutup */
   var BUKU_ORASI_URL = "https://linktr.ee/UIB2026";   /* URL Buku Orasi */
-  var TWIBBON_URL = "https://linktr.ee/UIB2026";      /* URL Twibbon */
+  var TWIBBON_URL = "https://www.twibbonize.com/twibbon-pengukuhan-guru-besar"; /* URL Twibbon */
   var ORASI_RINA_URL = "https://orasi-prof-rina.vercel.app/"; /* URL Naskah Orasi Prof. Rina */
   var ORASI_WISNU_URL = "https://orasi-prof-wisnu.vercel.app"; /* URL Naskah Orasi Prof. Wisnu */
 
