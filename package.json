@@ -4,6 +4,7 @@
   "description": "Undangan Pengukuhan Guru Besar dengan Personalized Link & RSVP MySQL",
   "main": "server.js",
   "scripts": {
+    "build": "echo No build step needed for Express",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },

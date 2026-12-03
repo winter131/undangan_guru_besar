@@ -10,10 +10,33 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin.css?v=3">
 </head>
 
 <body>
+  <!-- Login Gate -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <p class="eyebrow">Dashboard Panitia</p>
+      <h1>Pengukuhan <span class="gold">Guru Besar</span></h1>
+      <p class="login-sub">Masuk menggunakan akun admin untuk mengelola daftar tamu undangan.</p>
+      <form id="loginForm" class="login-form">
+        <div>
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" autocomplete="username" placeholder="admin" required>
+        </div>
+        <div>
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" autocomplete="current-password" placeholder="Masukkan password" required>
+        </div>
+        <p class="login-err" id="loginErr" role="alert"></p>
+        <button type="submit" class="btn-primary login-submit" id="loginBtn">Masuk Dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Admin App (hidden until authenticated) -->
+  <div id="adminApp" hidden>
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
@@ -23,6 +46,8 @@
       <div class="topbar-actions">
         <span class="db-pill" id="dbStatus">Memeriksa DB...</span>
         <a class="btn-outline" href="/" target="_blank" rel="noopener">Lihat Undangan</a>
+        <button type="button" class="btn-outline" id="accountBtn">Ganti Akun</button>
+        <button type="button" class="btn-outline btn-logout" id="logoutBtn">Keluar</button>
       </div>
     </div>
   </header>
@@ -187,9 +212,39 @@
     </div>
   </div>
 
+  <!-- Change Admin Account Modal -->
+  <div class="modal-backdrop" id="accountModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-head">
+        <h3 id="accountModalTitle">Ganti Akun Admin</h3>
+        <button type="button" class="icon-close" id="closeAccountModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="accountForm" class="modal-body">
+        <div>
+          <label for="accCurrentPass">Password Saat Ini *</label>
+          <input type="password" id="accCurrentPass" autocomplete="current-password" required>
+        </div>
+        <div>
+          <label for="accNewUser">Username Baru *</label>
+          <input type="text" id="accNewUser" autocomplete="username" required>
+        </div>
+        <div>
+          <label for="accNewPass">Password Baru (kosongkan jika tidak ingin ganti password)</label>
+          <input type="password" id="accNewPass" autocomplete="new-password" placeholder="Minimal 4 karakter">
+        </div>
+        <p class="login-err" id="accErr" role="alert"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancelAccountModal">Batal</button>
+          <button type="submit" class="btn-primary" id="saveAccountBtn">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  </div><!-- /#adminApp -->
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/admin.js"></script>
+  <script src="js/admin.js?v=5"></script>
 </body>
 
 </html>

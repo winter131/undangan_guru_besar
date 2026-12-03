@@ -1,0 +1,14 @@
+node_modules
+.env
+.env.*
+.git
+.gitignore
+archive
+database
+scripts
+*.log
+*.pdf
+desain_undangan.png
+undanan layout.jpg
+public/Home .pdf
+public/img/backup

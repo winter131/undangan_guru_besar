@@ -1,0 +1,11 @@
+services:
+  undangan-gb:
+    build: .
+    container_name: undangan-guru-besar
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

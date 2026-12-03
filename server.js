@@ -20,8 +20,91 @@ const dbConfig = {
 
 const rawTable = String(process.env.DB_TABLE || 'tamu').trim();
 const TABLE_NAME = /^[a-zA-Z0-9_]+$/.test(rawTable) ? rawTable : 'tamu';
+const rawAdminTable = String(process.env.DB_ADMIN_TABLE || `${TABLE_NAME}_admins`).trim();
+const ADMIN_TABLE = /^[a-zA-Z0-9_]+$/.test(rawAdminTable) ? rawAdminTable : `${TABLE_NAME}_admins`;
+const RSVP_DEADLINE_MS = new Date(process.env.RSVP_DEADLINE_ISO || '2026-12-07T23:59:59+07:00').getTime();
+const SESSION_COOKIE = 'gb_admin_session';
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto
+  .createHash('sha256')
+  .update(`gb-uib-secret:${dbConfig.database}:${dbConfig.user}:${dbConfig.password}`)
+  .digest('hex');
 
 const pool = mysql.createPool(dbConfig);
+
+/* ---------- Password Hashing (scrypt + salt) & Signed Session Cookie ---------- */
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [salt, keyHex] = stored.split(':');
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const storedBuf = Buffer.from(keyHex, 'hex');
+  if (derived.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(derived, storedBuf);
+}
+
+function parseCookies(req) {
+  const out = {};
+  const header = req.headers.cookie || '';
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try { out[k] = decodeURIComponent(v); } catch { out[k] = v; }
+  }
+  return out;
+}
+
+function createSessionToken(admin) {
+  const payload = Buffer.from(
+    JSON.stringify({ id: admin.id, u: admin.username, exp: Date.now() + SESSION_TTL_MS })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function readSession(req) {
+  const token = parseCookies(req)[SESSION_COOKIE];
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || !data.id || !data.exp || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function setSessionCookie(res, admin) {
+  const token = createSessionToken(admin);
+  const maxAge = Math.floor(SESSION_TTL_MS / 1000);
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`
+  );
+}
+
+function clearSessionCookie(res) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+}
+
+function requireAdmin(req, res, next) {
+  const session = readSession(req);
+  if (!session) return res.status(401).json({ error: 'Silakan login terlebih dahulu.' });
+  req.admin = session;
+  next();
+}
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -80,9 +163,33 @@ async function ensureSchema() {
   } catch (err) {
     console.warn('[DB] Peringatan migrasi ENUM status:', err.message);
   }
+
+  /* Admin accounts table (default: admin / admin, hashed with scrypt) */
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS \`${ADMIN_TABLE}\` (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      username VARCHAR(64) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  const [admins] = await pool.query(`SELECT id FROM \`${ADMIN_TABLE}\` LIMIT 1`);
+  if (!admins.length) {
+    await pool.query(
+      `INSERT INTO \`${ADMIN_TABLE}\` (username, password_hash) VALUES (?, ?)`,
+      ['admin', hashPassword('admin')]
+    );
+    console.log(`[DB] Akun default admin dibuat pada ${ADMIN_TABLE} (admin / admin).`);
+  }
 }
 
 /* ---------- Health check ---------- */
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'undangan-guru-besar' });
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -113,6 +220,11 @@ app.get('/api/guest/:token', async (req, res) => {
 });
 
 app.post('/api/guest/:token/rsvp', async (req, res) => {
+  if (!isNaN(RSVP_DEADLINE_MS) && Date.now() > RSVP_DEADLINE_MS) {
+    return res.status(403).json({
+      error: 'Batas waktu konfirmasi kehadiran (Senin, 7 Desember 2026) telah berakhir. Silakan hubungi panitia via WhatsApp.',
+    });
+  }
   const token = String(req.params.token || '').trim().toLowerCase();
   if (!/^[a-z0-9_-]{4,32}$/.test(token)) {
     return res.status(404).json({ error: 'Token undangan tidak valid.' });
@@ -156,7 +268,83 @@ app.post('/api/guest/:token/rsvp', async (req, res) => {
   }
 });
 
-/* ---------- Admin / Panitia API ---------- */
+/* ---------- Admin Auth API ---------- */
+app.get('/api/auth/me', (req, res) => {
+  const session = readSession(req);
+  if (!session) return res.status(401).json({ authenticated: false });
+  res.json({ authenticated: true, id: session.id, username: session.u });
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '');
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Username dan password wajib diisi.' });
+  }
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, username, password_hash FROM \`${ADMIN_TABLE}\` WHERE username = ? LIMIT 1`,
+      [username]
+    );
+    if (!rows.length || !verifyPassword(password, rows[0].password_hash)) {
+      return res.status(401).json({ error: 'Username atau password salah.' });
+    }
+    setSessionCookie(res, rows[0]);
+    res.json({ ok: true, username: rows[0].username });
+  } catch (err) {
+    res.status(500).json({ error: 'Gagal memproses login.', detail: err.message });
+  }
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.post('/api/auth/change-credentials', requireAdmin, async (req, res) => {
+  const currentPassword = String(req.body?.current_password || '');
+  const newUsername = String(req.body?.new_username || '').trim().slice(0, 64);
+  const newPassword = String(req.body?.new_password || '');
+
+  if (!currentPassword) {
+    return res.status(400).json({ error: 'Masukkan password saat ini untuk verifikasi.' });
+  }
+  if (!newUsername) {
+    return res.status(400).json({ error: 'Username baru tidak boleh kosong.' });
+  }
+  if (newPassword && newPassword.length < 4) {
+    return res.status(400).json({ error: 'Password baru minimal 4 karakter.' });
+  }
+
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, username, password_hash FROM \`${ADMIN_TABLE}\` WHERE id = ? LIMIT 1`,
+      [req.admin.id]
+    );
+    if (!rows.length || !verifyPassword(currentPassword, rows[0].password_hash)) {
+      return res.status(401).json({ error: 'Password saat ini salah.' });
+    }
+
+    const nextHash = newPassword ? hashPassword(newPassword) : rows[0].password_hash;
+    await pool.query(
+      `UPDATE \`${ADMIN_TABLE}\` SET username = ?, password_hash = ? WHERE id = ?`,
+      [newUsername, nextHash, rows[0].id]
+    );
+
+    const updated = { id: rows[0].id, username: newUsername };
+    setSessionCookie(res, updated);
+    res.json({ ok: true, username: newUsername });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Username tersebut sudah digunakan.' });
+    }
+    res.status(500).json({ error: 'Gagal memperbarui akun admin.', detail: err.message });
+  }
+});
+
+/* ---------- Admin / Panitia API (Protected) ---------- */
+app.use('/api/admin', requireAdmin);
+
 app.get('/api/admin/guests', async (_req, res) => {
   try {
     const [guests] = await pool.query(

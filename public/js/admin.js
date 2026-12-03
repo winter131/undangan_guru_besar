@@ -21,15 +21,28 @@
 
   function waShareUrl(guest) {
     const link = inviteUrl(guest.token);
+    const namaJabatan = guest.instansi ? `${guest.nama} (${guest.instansi})` : guest.nama;
     const pesan =
-      `Yth. ${guest.nama}\n` +
-      (guest.instansi ? `${guest.instansi}\n\n` : '\n') +
-      `Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam Rapat Senat Terbuka Pengukuhan Guru Besar Universitas Internasional Batam (Jumat, 11 Desember 2026).\n\n` +
-      `Silakan buka tautan undangan khusus berikut untuk detail acara dan konfirmasi kehadiran (RSVP):\n` +
-      `${link}\n\n` +
-      `Atas perhatian dan kehadiran Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.`;
+      `Yth. Bapak/Ibu ${namaJabatan},\n\n` +
+      `Dengan hormat,\n\n` +
+      `Kami mengundang Bapak/Ibu untuk berkenan hadir dalam *Sidang Terbuka Senat Pengukuhan Guru Besar Universitas Internasional Batam* atas pengukuhan:\n\n` +
+      `1. *Prof. Rina Shahriyani Shahrullah, S.H., MCL, Ph.D.* \u2013 Guru Besar bidang Hukum Bisnis Internasional.\n` +
+      `2. *Prof. Dr. Wisnu Yuwono, S.E., M.M., CRM., MCE.* \u2013 Guru Besar bidang Inovasi Bisnis dan Pemberdayaan UMKM.\n\n` +
+      `Adapun kegiatan tersebut akan diselenggarakan pada:\n` +
+      `\u{1F5D3}\uFE0F *Hari/Tanggal:* Jumat, 11 Desember 2026\n` +
+      `\u23F0 *Waktu:* 08.00 WIB s.d. selesai\n` +
+      `\u{1F4CD} *Tempat:* Aula Lantai 1, Gedung FK UIB, Batam\n\n` +
+      `Untuk informasi lebih lanjut mengenai undangan lengkap dan susunan acara, serta konfirmasi kehadiran, Bapak/Ibu dapat mengakses tautan berikut:\n\n` +
+      `\u{1F517} ${link}\n\n` +
+      `Kami mohon kesediaan Bapak/Ibu untuk melakukan konfirmasi kehadiran paling lambat *Senin, 7 Desember 2026*. Besar harapan kami Bapak/Ibu dapat hadir dan turut memberikan dukungan serta kehormatan pada acara tersebut. Atas perhatian dan kesediaan Bapak/Ibu, kami ucapkan terima kasih.\n\n` +
+      `Hormat kami,\n` +
+      `*Panitia Pengukuhan Guru Besar*\n` +
+      `Universitas Internasional Batam`;
     const phone = guest.no_wa ? guest.no_wa.replace(/[^\d]/g, '') : '';
-    return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
+    const params = new URLSearchParams();
+    if (phone) params.set('phone', phone);
+    params.set('text', pesan);
+    return `https://api.whatsapp.com/send?${params.toString()}`;
   }
 
   function formatDate(iso) {
@@ -89,6 +102,10 @@
   async function loadGuests() {
     try {
       const res = await fetch('/api/admin/guests');
+      if (res.status === 401) {
+        showLogin();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal memuat tamu');
 
@@ -380,7 +397,123 @@
     }
   });
 
+  /* ---------- Auth: Login, Logout, Ganti Akun ---------- */
+  let currentUsername = 'admin';
+
+  function showLogin() {
+    $('adminApp').hidden = true;
+    $('loginScreen').hidden = false;
+    $('loginErr').textContent = '';
+    setTimeout(() => $('loginUser').focus(), 50);
+  }
+
+  function showDashboard(username) {
+    currentUsername = username || 'admin';
+    $('loginScreen').hidden = true;
+    $('adminApp').hidden = false;
+    $('accountBtn').textContent = `Akun (${currentUsername})`;
+    checkHealth();
+    loadGuests();
+  }
+
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/auth/me');
+      if (!res.ok) {
+        showLogin();
+        return;
+      }
+      const data = await res.json();
+      if (data.authenticated) {
+        showDashboard(data.username);
+      } else {
+        showLogin();
+      }
+    } catch {
+      showLogin();
+    }
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('loginBtn');
+    const errEl = $('loginErr');
+    errEl.textContent = '';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: $('loginUser').value.trim(),
+          password: $('loginPass').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login gagal.');
+      $('loginForm').reset();
+      showDashboard(data.username);
+      showToast(`Selamat datang, ${data.username}!`);
+    } catch (err) {
+      errEl.textContent = err.message;
+    }
+    btn.disabled = false;
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
+    showLogin();
+    showToast('Anda telah keluar.');
+  });
+
+  function closeAccountModal() {
+    $('accountModal').hidden = true;
+    $('accountForm').reset();
+    $('accErr').textContent = '';
+  }
+
+  $('accountBtn').addEventListener('click', () => {
+    $('accNewUser').value = currentUsername;
+    $('accCurrentPass').value = '';
+    $('accNewPass').value = '';
+    $('accErr').textContent = '';
+    $('accountModal').hidden = false;
+    $('accCurrentPass').focus();
+  });
+  $('closeAccountModal').addEventListener('click', closeAccountModal);
+  $('cancelAccountModal').addEventListener('click', closeAccountModal);
+  $('accountModal').addEventListener('click', (e) => {
+    if (e.target === $('accountModal')) closeAccountModal();
+  });
+
+  $('accountForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('saveAccountBtn');
+    const errEl = $('accErr');
+    errEl.textContent = '';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/change-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          current_password: $('accCurrentPass').value,
+          new_username: $('accNewUser').value.trim(),
+          new_password: $('accNewPass').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui akun.');
+      currentUsername = data.username;
+      $('accountBtn').textContent = `Akun (${currentUsername})`;
+      closeAccountModal();
+      showToast('Akun admin berhasil diperbarui!');
+    } catch (err) {
+      errEl.textContent = err.message;
+    }
+    btn.disabled = false;
+  });
+
   /* ---------- Init ---------- */
-  checkHealth();
-  loadGuests();
+  checkAuth();
 })();
